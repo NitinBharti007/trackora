@@ -3,14 +3,14 @@ import { Episodes } from './Episodes'
 
 const hook = Episodes.hooks?.afterChange?.[0]
 
-async function run(source: string, operation = 'create') {
+async function run(source: string, operation = 'create', platforms = ['youtube', 'instagram', 'facebook']) {
   if (typeof hook !== 'function') throw new Error('Missing afterChange hook')
   const create = vi.fn().mockResolvedValue({ id: 1 })
   const find = vi.fn().mockResolvedValue({ totalDocs: 0, docs: [] })
   await hook({
-    doc: { id: 7, title: 'A mystery', source },
+    doc: { id: 7, channel: 3, title: 'A mystery', source },
     operation,
-    req: { payload: { create, find } },
+    req: { payload: { create, find, findByID: vi.fn().mockResolvedValue({ id: 3, platforms }) } },
   } as never)
   return { create, find }
 }
@@ -27,6 +27,12 @@ describe('episode publishing record initialization', () => {
     const { create } = await run('historical_import')
     expect(create).toHaveBeenCalledTimes(3)
     expect(create.mock.calls.every(([arg]) => arg.data.status === 'unknown')).toBe(true)
+  })
+
+  it('only initializes enabled platforms', async () => {
+    const { create } = await run('watcher', 'create', ['youtube'])
+    expect(create).toHaveBeenCalledTimes(1)
+    expect(create.mock.calls[0][0].data.platform).toBe('youtube')
   })
 
   it('does not create records on episode updates', async () => {
