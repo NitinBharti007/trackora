@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { VideoVersions } from './VideoVersions'
 
 const previous = process.env.TRACKORA_OWNER_EMAIL
@@ -27,5 +27,47 @@ describe('VideoVersions collection', () => {
     if (typeof read !== 'function') return
     expect(await read({ req: { user: { email: 'other@example.com' } } } as never)).toBe(false)
     expect(await read({ req: { user: { email: 'owner@example.com' } } } as never)).toBe(true)
+  })
+})
+
+describe('final approval safeguards', () => {
+  const beforeChange = VideoVersions.hooks?.beforeChange?.[0]
+  const run = async (data: Record<string, unknown>, originalDoc?: Record<string, unknown>, docs: unknown[] = []) => {
+    if (typeof beforeChange !== 'function') throw new Error('Missing beforeChange hook')
+    const find = vi.fn().mockResolvedValue({ totalDocs: docs.length, docs })
+    const result = await beforeChange({
+      data,
+      originalDoc,
+      req: { payload: { find } },
+    } as never)
+    return { result, find }
+  }
+
+  it('requires reapproval when an approved fingerprint changes', async () => {
+    const { result } = await run(
+      { fingerprint: 'new' },
+      { id: 1, episode: 10, fingerprint: 'old', approvalStatus: 'approved' },
+    )
+    expect(result.approvalStatus).toBe('reapproval_required')
+  })
+
+  it('rejects approving another version of the same episode', async () => {
+    await expect(run({ episode: 10, approvalStatus: 'approved' }, undefined, [{ id: 5 }])).rejects.toThrow(
+      'already has an approved final version',
+    )
+  })
+
+  it('allows a first approval', async () => {
+    const { result } = await run({ episode: 10, approvalStatus: 'approved' })
+    expect(result.approvalStatus).toBe('approved')
+  })
+
+  it('does not allow fingerprint changes and immediate reapproval in one update', async () => {
+    await expect(
+      run(
+        { fingerprint: 'new', approvalStatus: 'approved' },
+        { id: 1, episode: 10, fingerprint: 'old', approvalStatus: 'approved' },
+      ),
+    ).rejects.toThrow('File changed')
   })
 })
