@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { APIError } from 'payload'
 import { isOwner } from '../lib/auth/is-owner'
 
 /**
@@ -17,6 +18,26 @@ export const PublishingTemplates: CollectionConfig = {
     create: ({ req }) => isOwner(req),
     update: ({ req }) => isOwner(req),
     delete: ({ req }) => isOwner(req),
+  },
+  hooks: {
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        const previous = originalDoc as
+          | { platform?: string; tags?: string; descriptionTemplate?: string }
+          | undefined
+        const platform = data.platform ?? previous?.platform
+        const tags = data.tags ?? previous?.tags
+        const description = data.descriptionTemplate ?? previous?.descriptionTemplate
+
+        if (platform === 'youtube' && typeof tags === 'string' && tags.length > 500) {
+          throw new APIError('YouTube template tags must be 500 characters or fewer.', 400)
+        }
+        if (platform === 'facebook' && typeof description === 'string' && description.length > 400) {
+          throw new APIError('Facebook template caption must be 400 characters or fewer.', 400)
+        }
+        return data
+      },
+    ],
   },
   fields: [
     { name: 'channel', type: 'relationship', relationTo: 'channels', required: true, index: true },
