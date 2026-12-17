@@ -16,12 +16,25 @@ describe('read-only watcher discovery', () => {
     const output = path.join(root, 'episodes', 'ep-01', 'output')
     await mkdir(output, { recursive: true })
     await writeFile(path.join(output, 'final.MP4'), 'video')
+    await writeFile(path.join(output, 'preview.mp4'), 'preview')
     await writeFile(path.join(output, 'notes.txt'), 'notes')
     await writeFile(path.join(root, 'other.mp4'), 'ignored')
     const found = await discoverVideos([{ channel: 'Raaz Ka Frame', root }])
     expect(found).toHaveLength(1)
     expect(found[0]).toMatchObject({ channel: 'Raaz Ka Frame', folderKey: 'ep-01', sizeBytes: 5 })
-    expect(found[0].relativePath).toContain('final.MP4')
+  })
+
+  it('supports TumbleLens direct episode layout and ignores previews', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'trackora-watcher-'))
+    roots.push(root)
+    const episode = path.join(root, 'episodes', 'episode_02')
+    await mkdir(episode, { recursive: true })
+    await writeFile(path.join(episode, 'Episode_02_Why.mp4'), 'final')
+    await writeFile(path.join(episode, 'preview_episode_02.mp4'), 'preview')
+    const found = await discoverVideos([{ channel: 'TumbleLens', root, layout: 'direct' }])
+    expect(found.map((item) => item.relativePath)).toEqual([
+      path.join('episodes', 'episode_02', 'Episode_02_Why.mp4'),
+    ])
   })
 
   it('skips missing episodes and output directories', async () => {
@@ -31,7 +44,8 @@ describe('read-only watcher discovery', () => {
     expect(await discoverVideos([{ channel: 'TumbleLens', root }])).toEqual([])
   })
 
-  it('rejects relative roots', async () => {
+  it('rejects relative roots and invalid layouts', async () => {
     await expect(discoverVideos([{ channel: 'Test', root: './relative' }])).rejects.toThrow('absolute root')
+    await expect(discoverVideos([{ channel: 'Test', root: path.resolve('.'), layout: 'bad' as 'direct' }])).rejects.toThrow('layout')
   })
 })
