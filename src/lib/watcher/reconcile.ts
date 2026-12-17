@@ -2,14 +2,14 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import type { WatcherEvent } from './events'
 
-type Outcome = 'created' | 'updated' | 'unchanged' | 'ignored'
+export type ReconcileOutcome = 'created' | 'updated' | 'unchanged' | 'ignored'
 
 /**
  * Reconcile a persisted, authenticated watcher receipt with its episode.
  * Never infer a channel from a partial name, approve a render, or publish it.
  * Unknown channel/path events stay as receipts for manual investigation.
  */
-export async function reconcileWatcherEvent(payload: Payload, event: WatcherEvent): Promise<Outcome> {
+export async function reconcileWatcherEvent(payload: Payload, event: WatcherEvent): Promise<ReconcileOutcome> {
   const parts = event.path.split('/')
   if (parts.length < 4 || parts.some((part) => !part || part === '.' || part === '..' || part.includes('\\'))) return 'ignored'
   const channelName = parts[0]
@@ -17,9 +17,15 @@ export async function reconcileWatcherEvent(payload: Payload, event: WatcherEven
     collection: 'channels', where: { name: { equals: channelName } },
     limit: 2, depth: 0, overrideAccess: true,
   })
-  if (channels.totalDocs !== 1) return 'ignored'
+  if (channels.totalDocs !== 1) {
+    console.warn('[watcher] Episode reconciliation skipped: exact channel name not uniquely found:', channelName)
+    return 'ignored'
+  }
   const channel = channels.docs[0]
-  if (channel.status !== 'active') return 'ignored'
+  if (channel.status !== 'active') {
+    console.warn('[watcher] Episode reconciliation skipped: channel is not active:', channelName)
+    return 'ignored'
+  }
 
   let folderKey: string
   if (parts[1] === 'episodes' && parts.length === 5 && parts[3] === 'output') folderKey = parts[2]
