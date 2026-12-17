@@ -1,14 +1,16 @@
 /* Trackora nav uses Payload's own sidebar surface and color tokens. */
-.nav:has(> .trackora-sidebar) {
+.nav:has(.trackora-sidebar) {
   --trackora-rail-width: 248px;
-  width: var(--trackora-rail-width);
-  min-width: var(--trackora-rail-width);
-  padding: 0;
+  width: var(--trackora-rail-width) !important;
+  min-width: var(--trackora-rail-width) !important;
+  max-width: var(--trackora-rail-width) !important;
+  flex: 0 0 var(--trackora-rail-width) !important;
+  padding: 0 !important;
   background: var(--theme-elevation-0);
   border-right: 1px solid var(--theme-elevation-100);
   transition: width 160ms ease, min-width 160ms ease;
 }
-.nav:has(> .trackora-sidebar--collapsed) {
+.nav:has(.trackora-sidebar--collapsed) {
   --trackora-rail-width: 64px;
 }
 .trackora-sidebar {
@@ -123,5 +125,12 @@
 .trackora-sidebar a:focus-visible,
 .trackora-sidebar button:focus-visible { outline: 2px solid var(--theme-elevation-500); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .nav:has(> .trackora-sidebar), .trackora-sidebar__item { transition: none; }
+  .nav:has(.trackora-sidebar), .trackora-sidebar__item { transition: none; }
 }
+
+/* The Payload Nav slot can be wrapped by an internal element. Target the
+   owning rail regardless of that wrapper so collapse moves page content. */
+.nav:has(.trackora-sidebar) { box-sizing: border-box; overflow: hidden; }
+.nav:has(.trackora-sidebar--collapsed) { --trackora-rail-width: 64px; }
+.trackora-sidebar--collapsed .trackora-sidebar__brand-link { justify-content: center; }
+.trackora-sidebar--collapsed .trackora-sidebar__brand-name { display: none; }
