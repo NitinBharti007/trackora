@@ -82,6 +82,7 @@ export interface Config {
     users: User;
     channels: Channel;
     episodes: Episode;
+    'video-versions': VideoVersion;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -93,6 +94,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     channels: ChannelsSelect<false> | ChannelsSelect<true>;
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
+    'video-versions': VideoVersionsSelect<false> | VideoVersionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -225,6 +227,36 @@ export interface Episode {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-versions".
+ */
+export interface VideoVersion {
+  id: number;
+  episode: number | Episode;
+  fileName: string;
+  /**
+   * Private local reference; never a public URL.
+   */
+  localPath: string;
+  fingerprint: string;
+  fileSizeBytes?: number | null;
+  durationSeconds?: number | null;
+  width?: number | null;
+  height?: number | null;
+  fileStatus: 'available' | 'missing';
+  approvalStatus: 'candidate' | 'approved' | 'reapproval_required';
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -258,6 +290,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'episodes';
         value: number | Episode;
+      } | null)
+    | ({
+        relationTo: 'video-versions';
+        value: number | VideoVersion;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -387,6 +423,26 @@ export interface EpisodesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-versions_select".
+ */
+export interface VideoVersionsSelect<T extends boolean = true> {
+  episode?: T;
+  fileName?: T;
+  localPath?: T;
+  fingerprint?: T;
+  fileSizeBytes?: T;
+  durationSeconds?: T;
+  width?: T;
+  height?: T;
+  fileStatus?: T;
+  approvalStatus?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -468,7 +524,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'users' | 'channels' | 'episodes';
+    relatedCollection: 'users' | 'channels' | 'episodes' | 'video-versions';
     where?:
       | {
           [k: string]: unknown;
@@ -490,7 +546,7 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('users' | 'channels' | 'episodes')[] | null;
+    excludedCollections?: ('users' | 'channels' | 'episodes' | 'video-versions')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
