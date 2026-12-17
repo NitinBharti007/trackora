@@ -15,7 +15,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     components: {
-      beforeNavLinks: ['./components/admin/TrackoraNavLinks'],
+      beforeNavLinks: ['./src/components/admin/TrackoraNavLinks'],
     },
   },
   collections: [Users, Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates],
