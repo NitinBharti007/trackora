@@ -13,8 +13,11 @@ export async function reconcileWatcherEvent(payload: Payload, event: WatcherEven
   const parts = event.path.split('/')
   if (parts.length < 4 || parts.some((part) => !part || part === '.' || part === '..' || part.includes('\\'))) return 'ignored'
   const channelName = parts[0]
+  // Watcher folder labels and existing CMS display names are not always identical.
+  // Only this explicit alias is allowed; never fuzzy-match unrelated channels.
+  const channelDisplayName = channelName === 'Wobble & Dot' ? 'Wobble and Dot' : channelName
   const channels = await payload.find({
-    collection: 'channels', where: { name: { equals: channelName } },
+    collection: 'channels', where: { name: { equals: channelDisplayName } },
     limit: 2, depth: 0, overrideAccess: true,
   })
   if (channels.totalDocs !== 1) {
@@ -28,9 +31,16 @@ export async function reconcileWatcherEvent(payload: Payload, event: WatcherEven
   }
 
   let folderKey: string
-  if (parts[1] === 'episodes' && parts.length === 5 && parts[3] === 'output') folderKey = parts[2]
-  else if (parts[1] === 'episodes' && parts.length === 4) folderKey = parts[2]
-  else if (parts[1] === 'Videos' && parts.length === 4 && /^\d+$/.test(parts[2])) folderKey = parts[2]
+  if (channelDisplayName === 'Raaz Ka Frame' || channelDisplayName === 'GathaDrishya') {
+    if (parts[1] !== 'episodes' || parts.length !== 5 || parts[3] !== 'output') return 'ignored'
+    folderKey = parts[2]
+  } else if (channelDisplayName === 'TumbleLens') {
+    if (parts[1] !== 'episodes' || parts.length !== 4) return 'ignored'
+    folderKey = parts[2]
+  } else if (channelDisplayName === 'Wobble and Dot') {
+    if (parts[1] !== 'Videos' || parts.length !== 4 || !/^\d+$/.test(parts[2])) return 'ignored'
+    folderKey = parts[2]
+  }
   else return 'ignored'
   const fileName = parts.at(-1)!
   if (!/\.mp4$/i.test(fileName) || fileName.length > 255 || folderKey.length > 200 ||
