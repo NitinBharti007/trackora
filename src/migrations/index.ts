@@ -7,6 +7,8 @@ import * as migration_20261217_112915 from './20261217_112915';
 
 import * as watcherNonces from './20261217_230000_watcher_nonces';
 
+import * as watcherNonceRels from './20261217_235900_watcher_nonce_rels';
+
 export const migrations = [
   {
     up: migration_20261217_075402_channels.up,
@@ -39,4 +41,5 @@ export const migrations = [
     name: '20261217_112915'
   },
   { up: watcherNonces.up, down: watcherNonces.down, name: '20261217_230000_watcher_nonces' },
+  { up: watcherNonceRels.up, down: watcherNonceRels.down, name: '20261217_235900_watcher_nonce_rels' },
 ];
