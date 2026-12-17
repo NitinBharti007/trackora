@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { APIError } from 'payload'
 import { isOwner } from '../lib/auth/is-owner'
 
 /**
@@ -17,6 +18,37 @@ export const PublishingRecords: CollectionConfig = {
     create: ({ req }) => isOwner(req),
     update: ({ req }) => isOwner(req),
     delete: ({ req }) => isOwner(req),
+  },
+  hooks: {
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        const previous = originalDoc as
+          | { platform?: string; status?: string; tags?: string; description?: string }
+          | undefined
+        const platform = data.platform ?? previous?.platform
+        const tags = data.tags ?? previous?.tags
+        const description = data.description ?? previous?.description
+        const status = data.status ?? previous?.status ?? 'pending'
+
+        if (platform === 'youtube' && typeof tags === 'string' && tags.length > 500) {
+          throw new APIError('YouTube tags must be 500 characters or fewer.', 400)
+        }
+        if (platform === 'facebook' && typeof description === 'string' && description.length > 400) {
+          throw new APIError('Facebook caption must be 400 characters or fewer.', 400)
+        }
+        if (status === 'scheduled' && !data.scheduledAt && !('scheduledAt' in data && data.scheduledAt === null)) {
+          // An existing schedule can remain when editing an unrelated field.
+          if (!(originalDoc as { scheduledAt?: string } | undefined)?.scheduledAt) {
+            throw new APIError('A scheduled date is required for scheduled status.', 400)
+          }
+        }
+        if (status === 'published') {
+          const publishedAt = data.publishedAt ?? (originalDoc as { publishedAt?: string } | undefined)?.publishedAt
+          if (!publishedAt) throw new APIError('A published date is required for published status.', 400)
+        }
+        return data
+      },
+    ],
   },
   fields: [
     { name: 'episode', type: 'relationship', relationTo: 'episodes', required: true, index: true },
