@@ -1,0 +1,20 @@
+.trackora-sidebar { width: 244px; min-width: 244px; height: 100%; min-height: 100vh; display: flex; flex-direction: column; background: var(--theme-elevation-0); color: var(--theme-text); border-right: 1px solid var(--theme-elevation-150); transition: width .18s ease, min-width .18s ease; }
+.trackora-sidebar--collapsed { width: 68px; min-width: 68px; }
+.trackora-sidebar__brand { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 18px 12px; border-bottom: 1px solid var(--theme-elevation-100); }
+.trackora-sidebar__brand-link { display: flex; align-items: center; gap: 10px; color: var(--theme-text); text-decoration: none; font-weight: 700; min-width: 0; }
+.trackora-sidebar__mark { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--theme-elevation-150); font-size: 17px; flex-shrink: 0; }
+.trackora-sidebar__brand-name { font-size: 16px; letter-spacing: -.02em; }
+.trackora-sidebar__toggle { background: transparent; color: var(--theme-elevation-600); border: 0; border-radius: 6px; display: grid; place-items: center; width: 28px; height: 28px; cursor: pointer; flex-shrink: 0; }
+.trackora-sidebar__toggle:hover, .trackora-sidebar__item:hover { background: var(--theme-elevation-100); }
+.trackora-sidebar__section { padding: 16px 10px; flex: 1; }
+.trackora-sidebar__section-label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--theme-elevation-550); padding: 0 10px 12px; }
+.trackora-sidebar__item { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 10px 12px; border-radius: 7px; text-decoration: none; color: var(--theme-text); font-size: 13px; margin: 2px 0; }
+.trackora-sidebar__item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.trackora-sidebar__item--active { background: var(--theme-elevation-150); font-weight: 600; }
+.trackora-sidebar__item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trackora-sidebar__footer { padding: 10px; border-top: 1px solid var(--theme-elevation-150); }
+.trackora-sidebar--collapsed .trackora-sidebar__brand { flex-direction: column; padding: 16px 6px; }
+.trackora-sidebar--collapsed .trackora-sidebar__section, .trackora-sidebar--collapsed .trackora-sidebar__footer { padding-left: 8px; padding-right: 8px; }
+.trackora-sidebar--collapsed .trackora-sidebar__item { justify-content: center; padding: 11px 0; }
+.trackora-sidebar a:focus-visible, .trackora-sidebar button:focus-visible { outline: 2px solid var(--theme-success-500); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .trackora-sidebar { transition: none; } }
