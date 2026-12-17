@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isOwner } from '../lib/auth/is-owner'
+import { applyPublishingTemplateDefaults } from '../lib/publishing-template-defaults'
 
 /**
  * One episode per channel and watcher folder key.
@@ -44,13 +45,44 @@ export const Episodes: CollectionConfig = {
             req,
           })
           if (existing.totalDocs > 0) continue
+          // Only use active templates for the exact channel and platform.
+          // An ambiguous match must not silently pick an arbitrary template.
+          const templates = await req.payload.find({
+            collection: 'publishing-templates',
+            where: {
+              and: [
+                { channel: { equals: channelId } },
+                { platform: { equals: platform } },
+                { isActive: { equals: true } },
+              ],
+            },
+            limit: 2,
+            depth: 0,
+            overrideAccess: true,
+            req,
+          })
+          if (templates.totalDocs > 1) {
+            throw new Error('Multiple active publishing templates exist for this channel and platform.')
+          }
+          const template = templates.docs[0]
+          const metadata = template
+            ? applyPublishingTemplateDefaults(
+                { title: doc.title },
+                {
+                  descriptionTemplate: template.descriptionTemplate,
+                  hashtags: template.hashtags,
+                  tags: template.tags,
+                  pinnedComment: template.pinnedComment,
+                },
+              )
+            : { title: doc.title }
           await req.payload.create({
             collection: 'publishing-records',
             data: {
               episode: doc.id,
               platform,
               status: doc.source === 'historical_import' ? 'unknown' : 'pending',
-              title: doc.title,
+              ...metadata,
             },
             overrideAccess: true,
             req,
