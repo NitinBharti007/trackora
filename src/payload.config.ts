@@ -13,7 +13,9 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI },
-    push: false,
+    push:
+      process.env.PAYLOAD_ALLOW_SCHEMA_PUSH === 'true' &&
+      new URL(process.env.DATABASE_URI).pathname === '/trackora_v4_clean',
   }),
   typescript: { outputFile: './src/payload-types.ts' },
 })
