@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "watcher:discover": "tsx scripts/watcher-discover.ts",
     "watcher:check-stability": "tsx scripts/watcher-check-stability.ts",
+    "watcher:inspect": "tsx scripts/watcher-inspect.ts",
     "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
