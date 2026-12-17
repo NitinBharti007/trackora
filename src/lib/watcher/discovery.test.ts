@@ -37,6 +37,17 @@ describe('read-only watcher discovery', () => {
     ])
   })
 
+  it('discovers manually saved videos in numbered Videos folders', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'trackora-watcher-'))
+    roots.push(root)
+    const folder = path.join(root, 'Videos', '10')
+    await mkdir(folder, { recursive: true })
+    await writeFile(path.join(folder, 'Wobble_and_Dot_Episode_10_The_Empty_Fridge.mp4'), 'video')
+    const found = await discoverVideos([{ channel: 'Wobble & Dot', root, layout: 'numbered-videos' }])
+    expect(found).toHaveLength(1)
+    expect(found[0].folderKey).toBe('10')
+  })
+
   it('skips missing episodes and output directories', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'trackora-watcher-'))
     roots.push(root)
