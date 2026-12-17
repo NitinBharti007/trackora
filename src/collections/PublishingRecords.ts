@@ -10,6 +10,7 @@ import { isOwner } from '../lib/auth/is-owner'
 export const PublishingRecords: CollectionConfig = {
   slug: 'publishing-records',
   admin: {
+    hidden: true,
     useAsTitle: 'title',
     defaultColumns: ['episode', 'platform', 'status', 'scheduledAt', 'updatedAt'],
   },
