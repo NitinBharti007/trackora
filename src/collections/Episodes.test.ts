@@ -1,0 +1,30 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { Episodes } from './Episodes'
+
+const previous = process.env.TRACKORA_OWNER_EMAIL
+afterEach(() => {
+  if (previous === undefined) delete process.env.TRACKORA_OWNER_EMAIL
+  else process.env.TRACKORA_OWNER_EMAIL = previous
+})
+
+describe('Episodes collection', () => {
+  it('uses the episodes slug and required channel relationship', () => {
+    expect(Episodes.slug).toBe('episodes')
+    expect(Episodes.fields).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'channel', type: 'relationship', relationTo: 'channels', required: true }),
+        expect.objectContaining({ name: 'folderKey', type: 'text', required: true }),
+      ]),
+    )
+  })
+
+  it('denies unauthenticated and non-owner reads', async () => {
+    process.env.TRACKORA_OWNER_EMAIL = 'owner@example.com'
+    const read = Episodes.access?.read
+    expect(typeof read).toBe('function')
+    if (typeof read !== 'function') return
+    expect(await read({ req: { user: null } } as never)).toBe(false)
+    expect(await read({ req: { user: { email: 'other@example.com' } } } as never)).toBe(false)
+    expect(await read({ req: { user: { email: 'owner@example.com' } } } as never)).toBe(true)
+  })
+})
