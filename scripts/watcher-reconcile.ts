@@ -1,10 +1,12 @@
 import { getPayload } from 'payload'
-import config from '../src/payload.config'
+import { loadEnvConfig } from '@next/env'
 import { reconcileWatcherEvent } from '../src/lib/watcher/reconcile'
 import type { WatcherEvent } from '../src/lib/watcher/events'
 
 // Read-only by default. --apply explicitly creates missing episodes/candidates.
 const apply = process.argv.includes('--apply')
+loadEnvConfig(process.cwd())
+const { default: config } = await import('../src/payload.config')
 const payload = await getPayload({ config })
 const channels = await payload.find({ collection: 'channels', limit: 100, depth: 0, overrideAccess: true })
 console.log('Configured channels:', channels.docs.map((c) => ({ name: c.name, status: c.status })))
