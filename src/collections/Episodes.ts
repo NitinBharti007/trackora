@@ -8,6 +8,7 @@ import { applyPublishingTemplateDefaults } from '../lib/publishing-template-defa
  */
 export const Episodes: CollectionConfig = {
   slug: 'episodes',
+  labels: { singular: 'Episode', plural: 'Episodes' },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'channel', 'status', 'updatedAt'],
