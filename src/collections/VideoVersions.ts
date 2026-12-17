@@ -9,7 +9,6 @@ import { isOwner } from '../lib/auth/is-owner'
 export const VideoVersions: CollectionConfig = {
   slug: 'video-versions',
   admin: {
-    hidden: true,
     useAsTitle: 'fileName',
     defaultColumns: ['fileName', 'episode', 'fileStatus', 'approvalStatus', 'updatedAt'],
   },
