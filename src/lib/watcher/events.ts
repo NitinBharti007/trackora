@@ -33,9 +33,9 @@ export function authenticateWatcherEvent(input: {
     if (typeof value.eventId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value.eventId) ||
       value.kind !== 'video-metadata' || typeof value.path !== 'string' ||
       value.path.length < 1 || value.path.length > 2048 ||
-      value.path.includes('\\0') || typeof value.sizeBytes !== 'number' ||
+      value.path.includes('\0') || typeof value.sizeBytes !== 'number' ||
       !Number.isSafeInteger(value.sizeBytes) || value.sizeBytes < 0 ||
-      typeof value.modifiedAt !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T/.test(value.modifiedAt) ||
+      typeof value.modifiedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value.modifiedAt) ||
       !Number.isFinite(Date.parse(value.modifiedAt)) ||
       typeof value.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(value.sha256)) return null
     return { deviceId: headers.deviceId, nonce: headers.nonce, event: value as WatcherEvent }
