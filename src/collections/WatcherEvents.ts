@@ -4,7 +4,8 @@ import { isOwner } from '../lib/auth/is-owner'
 /** Immutable event receipts. Unique event key is device-scoped and survives restarts. */
 export const WatcherEvents: CollectionConfig = {
   slug: 'watcher-events',
-  admin: { hidden: true },
+  labels: { singular: 'Watcher Receipt', plural: 'Watcher Receipts' },
+  admin: { useAsTitle: 'path', defaultColumns: ['path', 'deviceId', 'createdAt'] },
   versions: false,
   access: {
     read: ({ req }) => isOwner(req),
