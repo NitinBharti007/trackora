@@ -3,6 +3,7 @@
 The watcher accepts per-channel layouts:
 
 - `output` (default): `<root>/episodes/<folderKey>/output/*.mp4` — Raaz Ka Frame and GathaDrishya.
+- `numbered-videos`: `<root>/Videos/<number>/*.mp4` — Wobble & Dot (manually saved Gemini videos).
 - `direct`: `<root>/episodes/<folderKey>/*.mp4` — TumbleLens (set root to the `curiosity-animation-engine` folder).
 
 It skips filenames containing preview, sample, test, or watermarked tokens, but **discovery does not certify final approval**. Older POC renders and alternate versions may still be discovered; future stages must require explicit approval before publishing.
