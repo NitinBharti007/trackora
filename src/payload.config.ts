@@ -10,6 +10,7 @@ import { PublishingTemplates } from './collections/PublishingTemplates'
 import { WatcherDevices } from './collections/WatcherDevices'
 import { ActivityLogs } from './collections/ActivityLogs'
 import { WatcherNonces } from './collections/WatcherNonces'
+import { migrations } from './migrations'
 
 if (!process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET is required')
 if (!process.env.DATABASE_URI) throw new Error('DATABASE_URI is required')
@@ -27,6 +28,7 @@ export default buildConfig({
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI },
     push: false,
+    prodMigrations: migrations,
   }),
   typescript: { outputFile: './src/payload-types.ts' },
 })
