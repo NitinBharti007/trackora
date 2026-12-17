@@ -45,9 +45,9 @@ export async function POST(request: Request): Promise<Response> {
     // Replay is rejected even when a heartbeat update failed after nonce insertion.
     try {
       await payload.create({
-        collection: 'watcher-nonces',
+        collection: 'watcher-nonces' as never,
         data: { key: replayKey(verified.deviceId, verified.nonce),
-          expiresAt: new Date(Date.now() + 600_000).toISOString() },
+          expiresAt: new Date(Date.now() + 600_000).toISOString() } as never,
         overrideAccess: true,
       })
     } catch {
