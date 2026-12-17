@@ -43,24 +43,37 @@ export async function POST(request: Request): Promise<Response> {
 
     // A unique DB constraint makes this insert atomic across server instances.
     // Replay is rejected even when a heartbeat update failed after nonce insertion.
+    const nonceKey = replayKey(verified.deviceId, verified.nonce)
     try {
       await payload.create({
         collection: 'watcher-nonces' as never,
-        data: { key: replayKey(verified.deviceId, verified.nonce),
+        data: { key: nonceKey,
           expiresAt: new Date(Date.now() + 600_000).toISOString() } as never,
         overrideAccess: true,
       })
     } catch (error) {
-      // Keep database internals out of HTTP responses; log details server-side.
-      console.error('[watcher/heartbeat] Nonce insertion failed:', error)
+      // Payload may surface a unique-key conflict as a field ValidationError.
+      // Only classify it as replay if that exact nonce key is already persisted.
       const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
       const validation = error && typeof error === 'object' && 'data' in error ? error.data : undefined
       const errors = validation && typeof validation === 'object' && 'errors' in validation ? validation.errors : undefined
-      const duplicateKey = Array.isArray(errors) && errors.some((item: unknown) =>
+      const keyValidation = Array.isArray(errors) && errors.some((item: unknown) =>
         item !== null && typeof item === 'object' && 'path' in item && item.path === 'key')
-      if (code === '23505' || duplicateKey) {
-        return Response.json({ error: 'Replay rejected' }, { status: 409 })
+      if (code === '23505' || keyValidation) {
+        try {
+          const existing = await payload.find({
+            collection: 'watcher-nonces' as never,
+            where: { key: { equals: nonceKey } },
+            limit: 1, depth: 0, overrideAccess: true,
+          })
+          if (existing.docs.length > 0) {
+            return Response.json({ error: 'Replay rejected' }, { status: 409 })
+          }
+        } catch (lookupError) {
+          console.error('[watcher/heartbeat] Nonce lookup failed:', lookupError)
+        }
       }
+      console.error('[watcher/heartbeat] Nonce insertion failed:', error)
       return Response.json({ error: 'Nonce storage unavailable' }, { status: 503 })
     }
     await payload.update({
