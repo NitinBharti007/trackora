@@ -57,9 +57,10 @@ export async function POST(request: Request): Promise<Response> {
       where: { key: { equals: key } }, limit: 1, depth: 0, overrideAccess: true,
     })
     if (existing.docs.length) {
-      try { await reconcileWatcherEvent(payload, verified.event) }
+      let reconciliation: Awaited<ReturnType<typeof reconcileWatcherEvent>>
+      try { reconciliation = await reconcileWatcherEvent(payload, verified.event) }
       catch { return Response.json({ error: 'Episode reconciliation unavailable' }, { status: 503 }) }
-      return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: true })
+      return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: true, reconciliation })
     }
     try {
       await payload.create({
@@ -75,13 +76,15 @@ export async function POST(request: Request): Promise<Response> {
         where: { key: { equals: key } }, limit: 1, depth: 0, overrideAccess: true,
       })
       if (!persisted.docs.length) return Response.json({ error: 'Storage unavailable' }, { status: 503 })
-      try { await reconcileWatcherEvent(payload, verified.event) }
+      let reconciliation: Awaited<ReturnType<typeof reconcileWatcherEvent>>
+      try { reconciliation = await reconcileWatcherEvent(payload, verified.event) }
       catch { return Response.json({ error: 'Episode reconciliation unavailable' }, { status: 503 }) }
-      return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: true })
+      return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: true, reconciliation })
     }
-    try { await reconcileWatcherEvent(payload, verified.event) }
+    let reconciliation: Awaited<ReturnType<typeof reconcileWatcherEvent>>
+      try { reconciliation = await reconcileWatcherEvent(payload, verified.event) }
     catch { return Response.json({ error: 'Episode reconciliation unavailable' }, { status: 503 }) }
-    return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: false })
+    return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: false, reconciliation })
   } catch {
     return Response.json({ error: 'Watcher service unavailable' }, { status: 503 })
   }
