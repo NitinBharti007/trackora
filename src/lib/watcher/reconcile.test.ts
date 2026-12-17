@@ -7,13 +7,13 @@ const event = {
   path: 'Raaz Ka Frame/episodes/episode_32/output/final.mp4',
   sizeBytes: 123, modifiedAt: '2026-12-18T00:00:00.000Z', sha256: 'a'.repeat(64),
 }
-function setup(hasEpisode = false, hasVersion = false) {
+function setup(hasEpisode = false, hasVersion = false, expectedChannel = 'Raaz Ka Frame') {
   const create = vi.fn(async ({ collection }: { collection: string }) => {
     if (collection === 'episodes') return { id: 11, folderKey: 'episode_32' }
     return { id: 22 }
   })
   const find = vi.fn(async ({ collection }: { collection: string }) => {
-    if (collection === 'channels') return { totalDocs: 1, docs: [{ id: 7, name: 'Raaz Ka Frame', status: 'active' }] }
+    if (collection === 'channels') return { totalDocs: 1, docs: [{ id: 7, name: expectedChannel, status: 'active' }] }
     if (collection === 'episodes') return { totalDocs: hasEpisode ? 1 : 0, docs: hasEpisode ? [{ id: 11 }] : [] }
     return { totalDocs: hasVersion ? 1 : 0, docs: hasVersion ? [{ id: 22 }] : [] }
   })
@@ -44,5 +44,26 @@ describe('watcher episode reconciliation', () => {
     expect(await reconcileWatcherEvent(payload, event)).toBe('updated')
     expect(create).toHaveBeenCalledTimes(1)
     expect(create.mock.calls[0]?.[0]).toMatchObject({ collection: 'video-versions', data: { fingerprint: 'a'.repeat(64), approvalStatus: 'candidate' } })
+  })
+})
+
+describe('channel-specific watcher layouts', () => {
+  for (const [channel, eventPath] of [
+    ['Raaz Ka Frame', 'Raaz Ka Frame/episodes/ep1/output/final.mp4'],
+    ['GathaDrishya', 'GathaDrishya/episodes/ep2/output/final.mp4'],
+    ['TumbleLens', 'TumbleLens/episodes/ep3/final.mp4'],
+    ['Wobble and Dot', 'Wobble & Dot/Videos/4/final.mp4'],
+  ]) {
+    it('reconciles ' + channel, async () => {
+      const { payload, create, find } = setup(false, false, channel)
+      expect(await reconcileWatcherEvent(payload, { ...event, path: eventPath })).toBe('created')
+      expect(create).toHaveBeenCalledTimes(2)
+      expect(find.mock.calls[0]?.[0]).toMatchObject({ collection: 'channels', where: { name: { equals: channel } } })
+    })
+  }
+  it('rejects mismatched channel layouts', async () => {
+    const { payload, create } = setup(false, false, 'TumbleLens')
+    expect(await reconcileWatcherEvent(payload, { ...event, path: 'TumbleLens/episodes/ep1/output/final.mp4' })).toBe('ignored')
+    expect(create).not.toHaveBeenCalled()
   })
 })
