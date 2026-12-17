@@ -19,7 +19,7 @@ if (!/^[a-zA-Z0-9_-]{8,100}$/.test(deviceId) || secret.length < 32 ||
   console.error('Set WATCHER_DEVICE_ID, WATCHER_DEVICE_SECRET (32+ characters), and poll interval >= 30000ms.')
   process.exit(1)
 }
-const parsed: unknown = JSON.parse(await readFile(path.resolve(configPath), 'utf8'))
+const parsed: unknown = JSON.parse((await readFile(path.resolve(configPath), 'utf8')).replace(/^\uFEFF/, ''))
 if (!Array.isArray(parsed) || !parsed.every((item) =>
   item && typeof item === 'object' && typeof item.channel === 'string' &&
   typeof item.root === 'string' &&

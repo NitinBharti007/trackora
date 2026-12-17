@@ -17,6 +17,7 @@
     "watcher:heartbeat": "tsx scripts/watcher-heartbeat.ts",
     "watcher:delivery-test": "tsx scripts/watcher-delivery-test.ts",
     "watcher:auto": "tsx scripts/watcher-auto.ts",
+    "watcher:baseline": "tsx scripts/watcher-baseline.ts",
     "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
