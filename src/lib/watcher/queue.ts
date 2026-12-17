@@ -47,7 +47,7 @@ export class WatcherQueue<T> {
     await rename(temporary, this.filePath)
   }
 
-  async enqueue(payload: T, id = randomUUID()): Promise<void> {
+  async enqueue(payload: T, id: string = randomUUID()): Promise<void> {
     if (this.items.some((item) => item.id === id)) return
     this.items.push({ id, payload, attempts: 0, nextAttemptAt: 0 })
     await this.persist()
