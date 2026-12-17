@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isOwner } from '../lib/auth/is-owner'
 
 export const Channels: CollectionConfig = {
   slug: 'channels',
@@ -7,10 +8,10 @@ export const Channels: CollectionConfig = {
     defaultColumns: ['name', 'slug', 'status', 'updatedAt'],
   },
   access: {
-    read: ({ req }) => Boolean(req.user),
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    read: ({ req }) => isOwner(req),
+    create: ({ req }) => isOwner(req),
+    update: ({ req }) => isOwner(req),
+    delete: ({ req }) => isOwner(req),
   },
   fields: [
     {
