@@ -1,0 +1,22 @@
+[
+  {
+    "channel": "Raaz Ka Frame",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\Raaz ka Frame",
+    "layout": "output"
+  },
+  {
+    "channel": "TumbleLens",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\TumbleLens\\curiosity-animation-engine",
+    "layout": "direct"
+  },
+  {
+    "channel": "Wobble & Dot",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\Wobble & Dot",
+    "layout": "numbered-videos"
+  },
+  {
+    "channel": "GathaDrishya",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\GathaDrishya",
+    "layout": "output"
+  }
+]
