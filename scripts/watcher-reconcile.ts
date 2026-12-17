@@ -1,11 +1,23 @@
 import { getPayload } from 'payload'
-import { loadEnvConfig } from '@next/env'
+import { existsSync, readFileSync } from 'node:fs'
+
+function loadLocalEnv() {
+  for (const name of ['.env', '.env.local']) {
+    if (!existsSync(name)) continue
+    for (const line of readFileSync(name, 'utf8').split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/)
+      if (!match || process.env[match[1]] !== undefined) continue
+      const value = match[2].trim()
+      process.env[match[1]] = value.replace(/^([\"'])(.*)\1$/, '$2')
+    }
+  }
+}
 import { reconcileWatcherEvent } from '../src/lib/watcher/reconcile'
 import type { WatcherEvent } from '../src/lib/watcher/events'
 
 // Read-only by default. --apply explicitly creates missing episodes/candidates.
 const apply = process.argv.includes('--apply')
-loadEnvConfig(process.cwd())
+loadLocalEnv()
 const { default: config } = await import('../src/payload.config')
 const payload = await getPayload({ config })
 const channels = await payload.find({ collection: 'channels', limit: 100, depth: 0, overrideAccess: true })
