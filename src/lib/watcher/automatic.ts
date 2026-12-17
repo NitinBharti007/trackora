@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { discoverVideos, type WatcherRoot, type DiscoveredVideo } from './discovery'
+import { discoverVideos, type WatcherRoot } from './discovery'
 import { FileStabilityTracker } from './stability'
 import { inspectVideo } from './metadata'
 import { WatcherQueue } from './queue'
@@ -41,7 +41,7 @@ export class AutomaticWatcher {
     try {
       const parsed: unknown = JSON.parse(await readFile(options.statePath, 'utf8'))
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-          !Object.entries(parsed).every(([key, value]) => key.length < 4096 && typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)))
+          !Object.entries(parsed).every(([key, value]) => key.length < 4096 && typeof value === 'string' && value.length < 4096))
         throw new Error('Invalid watcher state file.')
       seen = Object.assign(Object.create(null) as Seen, parsed)
     } catch (error) {
