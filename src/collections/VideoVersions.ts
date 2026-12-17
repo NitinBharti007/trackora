@@ -1,9 +1,10 @@
 import type { CollectionConfig } from 'payload'
+import { APIError } from 'payload'
 import { isOwner } from '../lib/auth/is-owner'
 
 /**
  * Stores metadata for local video files. Never upload MP4 bytes to Payload.
- * Final approval rules and fingerprint changes will be enforced in a later step.
+ * Final approval is checked on writes; database-level concurrency protection is pending.
  */
 export const VideoVersions: CollectionConfig = {
   slug: 'video-versions',
@@ -16,6 +17,52 @@ export const VideoVersions: CollectionConfig = {
     create: ({ req }) => isOwner(req),
     update: ({ req }) => isOwner(req),
     delete: ({ req }) => isOwner(req),
+  },
+  hooks: {
+    beforeChange: [
+      async ({ data, originalDoc, req }) => {
+        const previous = originalDoc as
+          | { id?: number | string; fingerprint?: string; approvalStatus?: string; episode?: number | { id: number } }
+          | undefined
+        const oldEpisode = previous?.episode
+        const episode = data.episode ?? (typeof oldEpisode === 'object' ? oldEpisode.id : oldEpisode)
+        const fingerprintChanged =
+          previous?.fingerprint !== undefined &&
+          data.fingerprint !== undefined &&
+          data.fingerprint !== previous.fingerprint
+
+        // A changed approved file must be explicitly approved again.
+        if (fingerprintChanged && previous?.approvalStatus === 'approved') {
+          if (data.approvalStatus === 'approved') {
+            throw new APIError('File changed: save it for reapproval before approving again.', 400)
+          }
+          data.approvalStatus = 'reapproval_required'
+        }
+
+        const status = data.approvalStatus ?? previous?.approvalStatus ?? 'candidate'
+        if (status === 'approved') {
+          if (!episode) throw new APIError('An episode is required for approval.', 400)
+          const existing = await req.payload.find({
+            collection: 'video-versions',
+            where: {
+              and: [
+                { episode: { equals: episode } },
+                { approvalStatus: { equals: 'approved' } },
+                ...(previous?.id ? [{ id: { not_equals: previous.id } }] : []),
+              ],
+            },
+            limit: 1,
+            depth: 0,
+            overrideAccess: true,
+            req,
+          })
+          if (existing.totalDocs > 0) {
+            throw new APIError('This episode already has an approved final version.', 409)
+          }
+        }
+        return data
+      },
+    ],
   },
   fields: [
     {
