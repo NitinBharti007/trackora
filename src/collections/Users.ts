@@ -3,7 +3,7 @@ import { isOwner } from '../lib/auth/is-owner'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  labels: { singular: 'User', plural: 'Users' },
+  labels: { singular: 'Account User', plural: 'Account Users' },
   auth: true,
   admin: { useAsTitle: 'email' },
   access: {
