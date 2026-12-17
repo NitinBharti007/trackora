@@ -44,5 +44,5 @@ try {
   if (!apply) console.log('Dry run only. Use --apply to reconcile stored receipts after confirming channel names.')
   if (counts.errors) process.exitCode = 1
 } finally {
-  await payload.destroy()
+  // CLI exits naturally after the final query.
 }
