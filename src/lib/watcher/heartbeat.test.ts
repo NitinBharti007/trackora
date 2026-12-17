@@ -5,7 +5,7 @@ import { authenticateHeartbeat, replayKey } from './heartbeat'
 describe('authenticated heartbeat', () => {
   const secret = 'test-secret-that-is-at-least-32-characters'
   const body = '{"kind":"heartbeat"}'
-  const timestamp = 1_000_000
+  const timestamp = 1_700_000_000_000
   const nonce = '0123456789abcdef0123456789abcdef'
   const headers = new Headers({
     'x-watcher-device': 'windows-pc-01',
