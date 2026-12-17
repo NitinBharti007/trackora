@@ -1,0 +1,42 @@
+{
+  "name": "trackora",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm generate:importmap && next dev",
+    "build": "pnpm generate:importmap && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "generate:importmap": "payload generate:importmap"
+  },
+  "dependencies": {
+    "next": "^16.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@payloadcms/db-postgres": "4.0.0-beta.14",
+    "@payloadcms/next": "4.0.0-beta.14",
+    "@payloadcms/richtext-lexical": "4.0.0-beta.14",
+    "payload": "4.0.0-beta.14",
+    "lucide-react": "^0.468.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.0.0",
+    "@payloadcms/ui": "4.0.0-beta.14"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^6.0.3",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.4.5",
+    "vitest": "^3.0.0",
+    "@eslint/eslintrc": "^3.0.0"
+  },
+  "packageManager": "pnpm@10.0.0"
+}
