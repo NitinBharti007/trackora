@@ -55,3 +55,9 @@ pnpm watcher:auto -- watcher.config.json
 After a successful baseline, the first cycle should report the existing MP4 files as scanned; after stability confirmation, they should be counted as skipped, not queued. Stop with Ctrl+C and remove the secret from the terminal with `Remove-Item Env:WATCHER_DEVICE_SECRET`. Keep `.watcher-private/state.json` and `.watcher-private/queue.json` for restart safety. This CLI is not a Windows service and must be explicitly restarted after reboot.
 
 **Scope:** This is metadata event monitoring, not automatic episode creation, production-status updates, or publishing. The current discovery rules also exclude root-level TumbleLens pilot files.
+
+## Step 5: automatic episode candidates
+
+For newly delivered, authenticated MP4 metadata events, the server now matches the **exact** channel name and supported folder layout, creates a detected episode if the folder key is new, and adds an unapproved video-version candidate. Existing identical fingerprints are not duplicated; a changed render creates another candidate instead of overwriting an approved version. Publishing statuses are not automatically marked as uploaded, scheduled, or published. Only relative paths and metadata are stored; no MP4 bytes are uploaded.
+
+The channel must already exist in Payload with an **exactly matching name** and active status. Unknown channels and unsupported paths remain watcher event receipts and do not create episodes. A receipt from a prior deployment is not automatically backfilled: this integration applies on new delivery or retry. The 31 historical baseline files remain skipped unless they change. The watcher and Next.js server must both be running. Verify new candidate records in Payload Admin under Episodes and Video Versions. The implementation uses application-level deduplication; concurrent distinct events for the same new folder can still race until database uniqueness constraints are added.
