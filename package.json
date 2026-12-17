@@ -15,6 +15,7 @@
     "watcher:check-stability": "tsx scripts/watcher-check-stability.ts",
     "watcher:inspect": "tsx scripts/watcher-inspect.ts",
     "watcher:heartbeat": "tsx scripts/watcher-heartbeat.ts",
+    "watcher:delivery-test": "tsx scripts/watcher-delivery-test.ts",
     "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
