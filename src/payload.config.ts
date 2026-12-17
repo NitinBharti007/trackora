@@ -12,8 +12,13 @@ if (!process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET is required')
 if (!process.env.DATABASE_URI) throw new Error('DATABASE_URI is required')
 
 export default buildConfig({
-  admin: { user: Users.slug },
-  collections: [Users, Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates],
+  admin: {
+    user: Users.slug,
+    components: {
+      beforeNavLinks: ['./src/components/admin/NativeNavIcons'],
+    },
+  },
+  collections: [Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates, Users],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET,
   db: postgresAdapter({
