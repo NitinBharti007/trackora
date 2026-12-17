@@ -95,14 +95,13 @@ export async function down({
   ALTER TABLE "publishing_templates_rels" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "_publishing_templates_v" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "_publishing_templates_v_rels" DISABLE ROW LEVEL SECURITY;
-  DROP TABLE "publishing_templates" CASCADE;
-  DROP TABLE "publishing_templates_rels" CASCADE;
-  DROP TABLE "_publishing_templates_v" CASCADE;
-  DROP TABLE "_publishing_templates_v_rels" CASCADE;
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_publishing_templates_fk";
-  
   DROP INDEX "payload_locked_documents_rels_publishing_templates_id_idx";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "publishing_templates_id";
+  DROP TABLE "_publishing_templates_v_rels";
+  DROP TABLE "_publishing_templates_v";
+  DROP TABLE "publishing_templates_rels";
+  DROP TABLE "publishing_templates";
   DROP TYPE "public"."enum_publishing_templates_platform";
   DROP TYPE "public"."enum__publishing_templates_v_version_platform";`);
 }
