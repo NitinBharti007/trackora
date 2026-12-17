@@ -79,12 +79,14 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
     channels: Channel;
     episodes: Episode;
     'video-versions': VideoVersion;
     'publishing-records': PublishingRecord;
     'publishing-templates': PublishingTemplate;
+    'watcher-devices': WatcherDevice;
+    'activity-logs': ActivityLog;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -93,12 +95,14 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
     channels: ChannelsSelect<false> | ChannelsSelect<true>;
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
     'video-versions': VideoVersionsSelect<false> | VideoVersionsSelect<true>;
     'publishing-records': PublishingRecordsSelect<false> | PublishingRecordsSelect<true>;
     'publishing-templates': PublishingTemplatesSelect<false> | PublishingTemplatesSelect<true>;
+    'watcher-devices': WatcherDevicesSelect<false> | WatcherDevicesSelect<true>;
+    'activity-logs': ActivityLogsSelect<false> | ActivityLogsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -144,6 +148,28 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "channels".
+ */
+export interface Channel {
+  id: number;
+  name: string;
+  slug: string;
+  platforms: ('youtube' | 'instagram' | 'facebook')[];
+  description?: string | null;
+  status: 'active' | 'paused' | 'archived';
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -182,28 +208,6 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "channels".
- */
-export interface Channel {
-  id: number;
-  name: string;
-  slug: string;
-  platforms: ('youtube' | 'instagram' | 'facebook')[];
-  description?: string | null;
-  status: 'active' | 'paused' | 'archived';
-  createdBy?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -321,6 +325,70 @@ export interface PublishingTemplate {
   createdAt: string;
 }
 /**
+ * Computers registered for future local folder monitoring. Registration does not start a watcher.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watcher-devices".
+ */
+export interface WatcherDevice {
+  id: number;
+  name: string;
+  /**
+   * Stable non-secret identifier. Do not enter a password or API token.
+   */
+  deviceId: string;
+  /**
+   * Owner-controlled registration state; not a live connectivity indicator.
+   */
+  status: 'inactive' | 'active' | 'revoked';
+  /**
+   * Reserved for authenticated watcher heartbeats in Phase 2.
+   */
+  lastSeenAt?: string | null;
+  notes?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Read-only history of watcher events and operational errors.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-logs".
+ */
+export interface ActivityLog {
+  id: number;
+  eventType:
+    | 'device_registered'
+    | 'device_revoked'
+    | 'watcher_connected'
+    | 'watcher_disconnected'
+    | 'video_discovered'
+    | 'video_updated'
+    | 'watcher_error';
+  severity: 'info' | 'warning' | 'error';
+  message: string;
+  device?: (number | null) | WatcherDevice;
+  episode?: (number | null) | Episode;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -345,10 +413,6 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
         relationTo: 'channels';
         value: number | Channel;
       } | null)
@@ -367,6 +431,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'publishing-templates';
         value: number | PublishingTemplate;
+      } | null)
+    | ({
+        relationTo: 'watcher-devices';
+        value: number | WatcherDevice;
+      } | null)
+    | ({
+        relationTo: 'activity-logs';
+        value: number | ActivityLog;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -431,36 +507,6 @@ export interface PayloadLlmInstruction {
   } | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  createdBy?: T;
-  updatedBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-        refreshCount?: T;
-        refreshedAt?: T;
-        label?: T;
-        type?: T;
-        metadata?: T;
-      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -557,6 +603,66 @@ export interface PublishingTemplatesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watcher-devices_select".
+ */
+export interface WatcherDevicesSelect<T extends boolean = true> {
+  name?: T;
+  deviceId?: T;
+  status?: T;
+  lastSeenAt?: T;
+  notes?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-logs_select".
+ */
+export interface ActivityLogsSelect<T extends boolean = true> {
+  eventType?: T;
+  severity?: T;
+  message?: T;
+  device?: T;
+  episode?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+        refreshCount?: T;
+        refreshedAt?: T;
+        label?: T;
+        type?: T;
+        metadata?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -639,7 +745,14 @@ export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
     relatedCollection:
-      'users' | 'channels' | 'episodes' | 'video-versions' | 'publishing-records' | 'publishing-templates';
+      | 'channels'
+      | 'episodes'
+      | 'video-versions'
+      | 'publishing-records'
+      | 'publishing-templates'
+      | 'watcher-devices'
+      | 'activity-logs'
+      | 'users';
     where?:
       | {
           [k: string]: unknown;
@@ -662,7 +775,17 @@ export interface CollectionQueryWidget {
 export interface ActivityWidget {
   data?: {
     excludedCollections?:
-      ('users' | 'channels' | 'episodes' | 'video-versions' | 'publishing-records' | 'publishing-templates')[] | null;
+      | (
+          | 'channels'
+          | 'episodes'
+          | 'video-versions'
+          | 'publishing-records'
+          | 'publishing-templates'
+          | 'watcher-devices'
+          | 'activity-logs'
+          | 'users'
+        )[]
+      | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
