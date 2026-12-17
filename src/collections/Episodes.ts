@@ -8,7 +8,6 @@ import { isOwner } from '../lib/auth/is-owner'
 export const Episodes: CollectionConfig = {
   slug: 'episodes',
   admin: {
-    components: { graphics: { Icon: '/components/admin/icons/EpisodesIcon' } },
     useAsTitle: 'title',
     defaultColumns: ['title', 'channel', 'status', 'updatedAt'],
   },
