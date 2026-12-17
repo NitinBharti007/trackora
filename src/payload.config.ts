@@ -4,13 +4,14 @@ import { buildConfig } from 'payload'
 import { Users } from './collections/Users'
 import { Channels } from './collections/Channels'
 import { Episodes } from './collections/Episodes'
+import { VideoVersions } from './collections/VideoVersions'
 
 if (!process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET is required')
 if (!process.env.DATABASE_URI) throw new Error('DATABASE_URI is required')
 
 export default buildConfig({
   admin: { user: Users.slug },
-  collections: [Users, Channels, Episodes],
+  collections: [Users, Channels, Episodes, VideoVersions],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET,
   db: postgresAdapter({
