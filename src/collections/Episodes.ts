@@ -21,8 +21,17 @@ export const Episodes: CollectionConfig = {
     afterChange: [
       async ({ doc, operation, req }) => {
         if (operation !== 'create') return doc
-        // Same transaction where supported. Do not auto-publish to social platforms.
-        for (const platform of ['youtube', 'instagram', 'facebook'] as const) {
+        // Only initialize platforms enabled for this channel.
+        const channelId = typeof doc.channel === 'object' ? doc.channel?.id : doc.channel
+        const channel = await req.payload.findByID({
+          collection: 'channels',
+          id: channelId,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })
+        const platforms = channel.platforms ?? []
+        for (const platform of platforms) {
           const existing = await req.payload.find({
             collection: 'publishing-records',
             where: { and: [
