@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { authenticateWatcherEvent, eventKey, WATCHER_EVENT_MAX_BODY_BYTES } from '../../../../lib/watcher/events'
 import { replayKey } from '../../../../lib/watcher/heartbeat'
+import { reconcileWatcherEvent } from '../../../../lib/watcher/reconcile'
 
 export const runtime = 'nodejs'
 
@@ -56,6 +57,8 @@ export async function POST(request: Request): Promise<Response> {
       where: { key: { equals: key } }, limit: 1, depth: 0, overrideAccess: true,
     })
     if (existing.docs.length) {
+      try { await reconcileWatcherEvent(payload, verified.event) }
+      catch { return Response.json({ error: 'Episode reconciliation unavailable' }, { status: 503 }) }
       return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: true })
     }
     try {
@@ -72,8 +75,12 @@ export async function POST(request: Request): Promise<Response> {
         where: { key: { equals: key } }, limit: 1, depth: 0, overrideAccess: true,
       })
       if (!persisted.docs.length) return Response.json({ error: 'Storage unavailable' }, { status: 503 })
+      try { await reconcileWatcherEvent(payload, verified.event) }
+      catch { return Response.json({ error: 'Episode reconciliation unavailable' }, { status: 503 }) }
       return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: true })
     }
+    try { await reconcileWatcherEvent(payload, verified.event) }
+    catch { return Response.json({ error: 'Episode reconciliation unavailable' }, { status: 503 }) }
     return Response.json({ ok: true, eventId: verified.event.eventId, duplicate: false })
   } catch {
     return Response.json({ error: 'Watcher service unavailable' }, { status: 503 })
