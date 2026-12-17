@@ -10,6 +10,7 @@ import { isOwner } from '../lib/auth/is-owner'
 export const PublishingTemplates: CollectionConfig = {
   slug: 'publishing-templates',
   admin: {
+    components: { graphics: { Icon: '/components/admin/icons/PublishingTemplatesIcon' } },
     useAsTitle: 'name',
     defaultColumns: ['name', 'channel', 'platform', 'isActive', 'updatedAt'],
   },
