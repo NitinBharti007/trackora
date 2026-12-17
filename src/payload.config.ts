@@ -10,6 +10,7 @@ import { PublishingTemplates } from './collections/PublishingTemplates'
 import { WatcherDevices } from './collections/WatcherDevices'
 import { ActivityLogs } from './collections/ActivityLogs'
 import { WatcherNonces } from './collections/WatcherNonces'
+import { WatcherEvents } from './collections/WatcherEvents'
 import { migrations } from './migrations'
 
 if (!process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET is required')
@@ -22,7 +23,7 @@ export default buildConfig({
       beforeNavLinks: ['./src/components/admin/NativeNavIcons'],
     },
   },
-  collections: [Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates, WatcherDevices, ActivityLogs, WatcherNonces, Users],
+  collections: [Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates, WatcherDevices, ActivityLogs, WatcherNonces, WatcherEvents, Users],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET,
   db: postgresAdapter({
