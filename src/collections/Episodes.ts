@@ -17,6 +17,40 @@ export const Episodes: CollectionConfig = {
     update: ({ req }) => isOwner(req),
     delete: ({ req }) => isOwner(req),
   },
+  hooks: {
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        if (operation !== 'create') return doc
+        // Same transaction where supported. Do not auto-publish to social platforms.
+        for (const platform of ['youtube', 'instagram', 'facebook'] as const) {
+          const existing = await req.payload.find({
+            collection: 'publishing-records',
+            where: { and: [
+              { episode: { equals: doc.id } },
+              { platform: { equals: platform } },
+            ] },
+            limit: 1,
+            depth: 0,
+            overrideAccess: true,
+            req,
+          })
+          if (existing.totalDocs > 0) continue
+          await req.payload.create({
+            collection: 'publishing-records',
+            data: {
+              episode: doc.id,
+              platform,
+              status: doc.source === 'historical_import' ? 'unknown' : 'pending',
+              title: doc.title,
+            },
+            overrideAccess: true,
+            req,
+          })
+        }
+        return doc
+      },
+    ],
+  },
   fields: [
     {
       name: 'channel',
