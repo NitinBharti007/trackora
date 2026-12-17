@@ -84,6 +84,7 @@ export interface Config {
     episodes: Episode;
     'video-versions': VideoVersion;
     'publishing-records': PublishingRecord;
+    'publishing-templates': PublishingTemplate;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -97,6 +98,7 @@ export interface Config {
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
     'video-versions': VideoVersionsSelect<false> | VideoVersionsSelect<true>;
     'publishing-records': PublishingRecordsSelect<false> | PublishingRecordsSelect<true>;
+    'publishing-templates': PublishingTemplatesSelect<false> | PublishingTemplatesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -291,6 +293,35 @@ export interface PublishingRecord {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publishing-templates".
+ */
+export interface PublishingTemplate {
+  id: number;
+  channel: number | Channel;
+  platform: 'youtube' | 'instagram' | 'facebook';
+  name: string;
+  isActive?: boolean | null;
+  descriptionTemplate?: string | null;
+  hashtags?: string | null;
+  /**
+   * YouTube tags must not exceed 500 characters.
+   */
+  tags?: string | null;
+  pinnedComment?: string | null;
+  notes?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -332,6 +363,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'publishing-records';
         value: number | PublishingRecord;
+      } | null)
+    | ({
+        relationTo: 'publishing-templates';
+        value: number | PublishingTemplate;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -503,6 +538,25 @@ export interface PublishingRecordsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publishing-templates_select".
+ */
+export interface PublishingTemplatesSelect<T extends boolean = true> {
+  channel?: T;
+  platform?: T;
+  name?: T;
+  isActive?: T;
+  descriptionTemplate?: T;
+  hashtags?: T;
+  tags?: T;
+  pinnedComment?: T;
+  notes?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -584,7 +638,8 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'users' | 'channels' | 'episodes' | 'video-versions' | 'publishing-records';
+    relatedCollection:
+      'users' | 'channels' | 'episodes' | 'video-versions' | 'publishing-records' | 'publishing-templates';
     where?:
       | {
           [k: string]: unknown;
@@ -606,7 +661,8 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('users' | 'channels' | 'episodes' | 'video-versions' | 'publishing-records')[] | null;
+    excludedCollections?:
+      ('users' | 'channels' | 'episodes' | 'video-versions' | 'publishing-records' | 'publishing-templates')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
