@@ -1,6 +1,22 @@
 [
-  { "channel": "Raaz Ka Frame", "root": "C:\\Users\\YOUR_USER\\Documents\\Raaz ka Frame" },
-  { "channel": "TumbleLens", "root": "C:\\Users\\YOUR_USER\\Documents\\TumbleLens" },
-  { "channel": "Wobble and Dot", "root": "C:\\Users\\YOUR_USER\\Documents\\Wobble and Dot" },
-  { "channel": "GathaDrishya", "root": "C:\\Users\\YOUR_USER\\Documents\\GathaDrishya" }
+  {
+    "channel": "Raaz Ka Frame",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\Raaz ka Frame",
+    "layout": "output"
+  },
+  {
+    "channel": "TumbleLens",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\TumbleLens\\curiosity-animation-engine",
+    "layout": "direct"
+  },
+  {
+    "channel": "Wobble and Dot",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\Wobble and Dot",
+    "layout": "output"
+  },
+  {
+    "channel": "GathaDrishya",
+    "root": "C:\\Users\\YOUR_USER\\Documents\\GathaDrishya",
+    "layout": "output"
+  }
 ]
