@@ -18,7 +18,7 @@ export default buildConfig({
       beforeNavLinks: ['./src/components/admin/NativeNavIcons'],
     },
   },
-  collections: [Users, Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates],
+  collections: [Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates, Users],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET,
   db: postgresAdapter({
