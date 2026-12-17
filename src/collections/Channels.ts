@@ -3,6 +3,7 @@ import { isOwner } from '../lib/auth/is-owner'
 
 export const Channels: CollectionConfig = {
   slug: 'channels',
+  labels: { singular: 'Channel', plural: 'Channels' },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'status', 'updatedAt'],
