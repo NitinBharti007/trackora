@@ -4,7 +4,6 @@ import { isOwner } from '../lib/auth/is-owner'
 export const Channels: CollectionConfig = {
   slug: 'channels',
   admin: {
-    components: { graphics: { Icon: '/components/admin/icons/ChannelsIcon' } },
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'status', 'updatedAt'],
   },
