@@ -11,6 +11,9 @@ export default buildConfig({
   collections: [Users],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET,
-  db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URI } }),
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URI },
+    push: false,
+  }),
   typescript: { outputFile: './src/payload-types.ts' },
 })
