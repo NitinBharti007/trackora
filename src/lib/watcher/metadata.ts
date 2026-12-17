@@ -19,7 +19,7 @@ type ProbeData = { format?: { duration?: string }; streams?: ProbeStream[] }
 
 function frameRate(value: string | undefined): number | null {
   if (!value || value === '0/0') return null
-  const [numerator, denominator = '1'] = value.split('/').map(Number)
+  const [numerator, denominator = 1] = value.split('/').map(Number)
   if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator <= 0 || numerator <= 0) return null
   return numerator / denominator
 }
