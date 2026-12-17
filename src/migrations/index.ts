@@ -1,5 +1,6 @@
 import * as migration_20261217_075402_channels from './20261217_075402_channels';
 import * as migration_20261217_090146 from './20261217_090146';
+import * as migration_20261217_092741 from './20261217_092741';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261217_090146.up,
     down: migration_20261217_090146.down,
-    name: '20261217_090146'
+    name: '20261217_090146',
+  },
+  {
+    up: migration_20261217_092741.up,
+    down: migration_20261217_092741.down,
+    name: '20261217_092741'
   },
 ];
