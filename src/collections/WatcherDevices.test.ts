@@ -3,6 +3,10 @@ import { WatcherDevices } from './WatcherDevices'
 import { ActivityLogs } from './ActivityLogs'
 
 const owner = { user: { id: 1, email: 'owner@example.com' } }
+function accessDenied(fn: unknown, req: unknown) {
+  if (typeof fn !== 'function') throw new Error('Expected access function')
+  return fn({ req } as never)
+}
 const guest = { user: null }
 
 describe('watcher registry', () => {
@@ -28,12 +32,12 @@ describe('watcher registry', () => {
 
 describe('activity logs', () => {
   it('does not allow direct client mutations', () => {
-    expect(ActivityLogs.access?.create?.({ req: { user: owner.user } } as never)).toBe(false)
-    expect(ActivityLogs.access?.update?.({ req: { user: owner.user } } as never)).toBe(false)
-    expect(ActivityLogs.access?.delete?.({ req: { user: owner.user } } as never)).toBe(false)
+    expect(accessDenied(ActivityLogs.access?.create, owner)).toBe(false)
+    expect(accessDenied(ActivityLogs.access?.update, owner)).toBe(false)
+    expect(accessDenied(ActivityLogs.access?.delete, owner)).toBe(false)
   })
 
   it('has owner-only read access', () => {
-    expect(ActivityLogs.access?.read?.({ req: guest } as never)).toBe(false)
+    expect(accessDenied(ActivityLogs.access?.read, guest)).toBe(false)
   })
 })
