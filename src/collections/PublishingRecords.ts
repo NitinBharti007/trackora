@@ -36,11 +36,8 @@ export const PublishingRecords: CollectionConfig = {
         if (platform === 'facebook' && typeof description === 'string' && description.length > 400) {
           throw new APIError('Facebook caption must be 400 characters or fewer.', 400)
         }
-        if (status === 'scheduled' && !data.scheduledAt && !('scheduledAt' in data && data.scheduledAt === null)) {
-          // An existing schedule can remain when editing an unrelated field.
-          if (!(originalDoc as { scheduledAt?: string } | undefined)?.scheduledAt) {
-            throw new APIError('A scheduled date is required for scheduled status.', 400)
-          }
+        if (status === 'scheduled' && !(data.scheduledAt ?? (originalDoc as { scheduledAt?: string } | undefined)?.scheduledAt)) {
+          throw new APIError('A scheduled date is required for scheduled status.', 400)
         }
         if (status === 'published') {
           const publishedAt = data.publishedAt ?? (originalDoc as { publishedAt?: string } | undefined)?.publishedAt
