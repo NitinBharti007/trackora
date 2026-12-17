@@ -31,3 +31,27 @@ Keep the server running in another terminal. Stop watcher with Ctrl+C. For a new
 State defaults to `.watcher-private/state.json` and queue to `.watcher-private/queue.json` (both ignored by Git). **Never delete them casually:** they record already-discovered revisions and pending deliveries. Only one watcher process should own these files. Polling defaults to 30 seconds; a file must remain unchanged across polls for at least 30 seconds before inspection. `ffprobe` must be installed and on PATH. A file passing stability/ffprobe is not automatically approved for publishing.
 
 Network failures retain queued events for exponential-backoff retry. Event IDs are deterministic per channel/path/revision/hash and server receipts are idempotent. This feature does not install a Windows background service; start the CLI explicitly.
+
+## Step 4E: one-time historical baseline (recommended before first full run)
+
+After verifying `watcher.config.json` includes all four real channel roots, **stop any running watcher**. For a fresh installation, mark already-existing MP4 revisions as seen without uploading metadata or creating server events:
+
+```powershell
+pnpm watcher:baseline -- watcher.config.json
+```
+
+This command reads only approved discovery layouts, validates each root, and creates `.watcher-private/state.json` with exclusive-create semantics. It **refuses to overwrite** an existing state file. Do not delete an existing state file to rerun baseline: it may contain important processed revisions. It does not modify video files, call ffprobe, or contact the API. A newly created or changed MP4 revision will be processed after the normal stability period.
+
+Then, with Trackora running on localhost:3000 and the active watcher device configured, start the continuous watcher in a **separate terminal**:
+
+```powershell
+$env:WATCHER_DEVICE_ID = 'windows-pc-01'
+$env:WATCHER_SERVER_URL = 'http://localhost:3000'
+$secureSecret = Read-Host 'Watcher secret' -AsSecureString
+$env:WATCHER_DEVICE_SECRET = [System.Net.NetworkCredential]::new('', $secureSecret).Password
+pnpm watcher:auto -- watcher.config.json
+```
+
+After a successful baseline, the first cycle should report the existing MP4 files as scanned; after stability confirmation, they should be counted as skipped, not queued. Stop with Ctrl+C and remove the secret from the terminal with `Remove-Item Env:WATCHER_DEVICE_SECRET`. Keep `.watcher-private/state.json` and `.watcher-private/queue.json` for restart safety. This CLI is not a Windows service and must be explicitly restarted after reboot.
+
+**Scope:** This is metadata event monitoring, not automatic episode creation, production-status updates, or publishing. The current discovery rules also exclude root-level TumbleLens pilot files.
