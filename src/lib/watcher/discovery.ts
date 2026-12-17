@@ -4,7 +4,7 @@ import path from 'node:path'
 export type WatcherRoot = {
   channel: string
   root: string
-  layout?: 'output' | 'direct'
+  layout?: 'output' | 'direct' | 'numbered-videos'
 }
 export type DiscoveredVideo = {
   channel: string
@@ -30,7 +30,8 @@ async function directoriesAt(folder: string) {
 
 /**
  * Read-only discovery from <root>/episodes/<folderKey>/output/*.mp4 (output)
- * or <root>/episodes/<folderKey>/*.mp4 (direct).
+ * or <root>/episodes/<folderKey>/*.mp4 (direct),
+ * or <root>/Videos/<number>/*.mp4 (numbered-videos).
  * Excludes preview/sample/test/watermarked files by filename.
  * Does not guarantee a discovered file is a final approved render.
  */
@@ -40,11 +41,12 @@ export async function discoverVideos(roots: WatcherRoot[]): Promise<DiscoveredVi
     if (!channel.trim() || !path.isAbsolute(root)) {
       throw new Error('Each channel needs a name and absolute root path.')
     }
-    if (layout !== 'output' && layout !== 'direct') throw new Error('Unsupported watcher layout.')
-    const folders = await directoriesAt(path.join(root, 'episodes'))
+    if (layout !== 'output' && layout !== 'direct' && layout !== 'numbered-videos') throw new Error('Unsupported watcher layout.')
+    const parentFolder = layout === 'numbered-videos' ? 'Videos' : 'episodes'
+    const folders = await directoriesAt(path.join(root, parentFolder))
     for (const folder of folders) {
       if (!folder.isDirectory() || folder.isSymbolicLink()) continue
-      const scanDir = path.join(root, 'episodes', folder.name, ...(layout === 'output' ? ['output'] : []))
+      const scanDir = path.join(root, parentFolder, folder.name, ...(layout === 'output' ? ['output'] : []))
       const entries = await directoriesAt(scanDir)
       for (const entry of entries) {
         if (!entry.isFile() || !isCandidate(entry.name)) continue
