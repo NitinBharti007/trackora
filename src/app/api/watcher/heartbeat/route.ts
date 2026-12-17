@@ -50,8 +50,14 @@ export async function POST(request: Request): Promise<Response> {
           expiresAt: new Date(Date.now() + 600_000).toISOString() } as never,
         overrideAccess: true,
       })
-    } catch {
-      return Response.json({ error: 'Replay rejected or nonce storage unavailable' }, { status: 409 })
+    } catch (error) {
+      // Keep database internals out of HTTP responses; log details server-side.
+      console.error('[watcher/heartbeat] Nonce insertion failed:', error)
+      const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
+      if (code === '23505') {
+        return Response.json({ error: 'Replay rejected' }, { status: 409 })
+      }
+      return Response.json({ error: 'Nonce storage unavailable' }, { status: 503 })
     }
     await payload.update({
       collection: 'watcher-devices', id: device.id,
