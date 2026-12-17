@@ -54,7 +54,11 @@ export async function POST(request: Request): Promise<Response> {
       // Keep database internals out of HTTP responses; log details server-side.
       console.error('[watcher/heartbeat] Nonce insertion failed:', error)
       const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
-      if (code === '23505') {
+      const validation = error && typeof error === 'object' && 'data' in error ? error.data : undefined
+      const errors = validation && typeof validation === 'object' && 'errors' in validation ? validation.errors : undefined
+      const duplicateKey = Array.isArray(errors) && errors.some((item: unknown) =>
+        item !== null && typeof item === 'object' && 'path' in item && item.path === 'key')
+      if (code === '23505' || duplicateKey) {
         return Response.json({ error: 'Replay rejected' }, { status: 409 })
       }
       return Response.json({ error: 'Nonce storage unavailable' }, { status: 503 })
