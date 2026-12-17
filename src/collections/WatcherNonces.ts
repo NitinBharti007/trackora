@@ -5,6 +5,7 @@ import { isOwner } from '../lib/auth/is-owner'
 export const WatcherNonces: CollectionConfig = {
   slug: 'watcher-nonces',
   admin: { hidden: true },
+  versions: false,
   access: {
     read: ({ req }) => isOwner(req),
     create: () => false,
