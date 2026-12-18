@@ -161,7 +161,7 @@ export function EpisodePublishingStatus() {
                   Status
                   <select value={record.status} disabled={saving !== null}
                     onChange={(event) => change(record.id, { status: event.target.value as Status })}
-                    style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-200)', borderRadius: 4 }}>
+                    style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }}>
                     {statuses.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                 </label>
@@ -171,7 +171,7 @@ export function EpisodePublishingStatus() {
                     <input type="datetime-local" value={dateInput(record.scheduledAt)}
                       disabled={saving !== null}
                       onChange={(event) => change(record.id, { scheduledAt: dateValue(event.target.value) })}
-                      style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-200)', borderRadius: 4 }} />
+                      style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }} />
                   </label>
                 )}
                 {record.status === 'published' && (
@@ -180,7 +180,7 @@ export function EpisodePublishingStatus() {
                     <input type="datetime-local" value={dateInput(record.publishedAt)}
                       disabled={saving !== null}
                       onChange={(event) => change(record.id, { publishedAt: dateValue(event.target.value) })}
-                      style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-200)', borderRadius: 4 }} />
+                      style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }} />
                   </label>
                 )}
                 <label style={{ display: 'grid', gap: 6 }}>
@@ -188,7 +188,7 @@ export function EpisodePublishingStatus() {
                   <input type="url" value={record.publishedUrl ?? ''} disabled={saving !== null}
                     placeholder="https://..."
                     onChange={(event) => change(record.id, { publishedUrl: event.target.value })}
-                    style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-200)', borderRadius: 4 }} />
+                    style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }} />
                 </label>
                 <div style={{ display: 'flex', alignItems: 'end' }}>
                   <button className="btn btn--style-primary btn--size-medium" type="button" disabled={!record.dirty || saving !== null}
