@@ -1,0 +1,47 @@
+/* Match the native Payload admin form controls while keeping a visible outline.
+   Scoped selectors win over Payload's global input resets. */
+.episode-publishing-editor .episode-publishing-editor__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 500;
+}
+.episode-publishing-editor .episode-publishing-editor__control {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-elevation-250, #555) !important;
+  border-radius: 5px;
+  background-color: transparent !important;
+  color: inherit !important;
+  color-scheme: dark light;
+  box-shadow: none;
+  font: inherit;
+}
+.episode-publishing-editor .episode-publishing-editor__control:hover {
+  border-color: var(--theme-elevation-600, #555) !important;
+}
+.episode-publishing-editor .episode-publishing-editor__control:focus-visible {
+  outline: 2px solid var(--theme-success-500, #438e72);
+  outline-offset: 2px;
+}
+.episode-publishing-editor .episode-publishing-editor__control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.episode-publishing-editor .episode-publishing-editor__control::placeholder {
+  color: var(--theme-elevation-500, #888);
+}
+
+/* Keep native select options readable across Payload themes. */
+.episode-publishing-editor .episode-publishing-editor__control option {
+  background: var(--theme-elevation-100, #303030);
+  color: var(--theme-text, #f5f5f5);
+}
+.episode-publishing-editor select.episode-publishing-editor__control {
+  cursor: pointer;
+}

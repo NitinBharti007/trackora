@@ -95,79 +95,129 @@ export const Episodes: CollectionConfig = {
   },
   fields: [
     {
-      name: 'channel',
-      type: 'relationship',
-      relationTo: 'channels',
-      required: true,
-      index: true,
-    },
-    {
-      name: 'folderKey',
-      type: 'text',
-      required: true,
-      maxLength: 200,
-      index: true,
-      validate: (value: unknown) =>
-        (typeof value === 'string' &&
-          value.length > 0 &&
-          !value.includes('/') &&
-          !value.includes('\\') &&
-          value !== '.' &&
-          value !== '..') ||
-        'Use a single folder name without path separators.',
-    },
-    {
-      name: 'title',
-      type: 'text',
-      required: true,
-      maxLength: 200,
-    },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'detected',
-      options: [
-        { label: 'Detected', value: 'detected' },
-        { label: 'In review', value: 'in_review' },
-        { label: 'Ready', value: 'ready' },
-        { label: 'Archived', value: 'archived' },
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Episode details',
+          description: 'Episode information, production progress and notes.',
+          fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'channel',
+              type: 'relationship',
+              relationTo: 'channels',
+              required: true,
+              index: true,
+              admin: { width: '50%' },
+            },
+            {
+              name: 'folderKey',
+              type: 'text',
+              required: true,
+              maxLength: 200,
+              index: true,
+              admin: { width: '50%' },
+              validate: (value: unknown) =>
+                (typeof value === 'string' &&
+                  value.length > 0 &&
+                  !value.includes('/') &&
+                  !value.includes('\\\\') &&
+                  value !== '.' &&
+                  value !== '..') ||
+                'Use a single folder name without path separators.',
+            },
+          ],
+        },
+        {
+          name: 'title',
+          type: 'text',
+          required: true,
+          maxLength: 200,
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'status',
+              type: 'select',
+              required: true,
+              defaultValue: 'detected',
+              admin: { width: '33%' },
+              options: [
+                { label: 'Detected', value: 'detected' },
+                { label: 'In review', value: 'in_review' },
+                { label: 'Ready', value: 'ready' },
+                { label: 'Archived', value: 'archived' },
+              ],
+            },
+            {
+              name: 'productionStage',
+              type: 'select',
+              required: true,
+              defaultValue: 'idea',
+              admin: { width: '34%', description: 'Latest completed production step.' },
+              options: [
+                { label: 'Idea', value: 'idea' },
+                { label: 'Script', value: 'script' },
+                { label: 'Voice', value: 'voice' },
+                { label: 'Render', value: 'render' },
+                { label: 'QA', value: 'qa' },
+                { label: 'Complete', value: 'complete' },
+              ],
+            },
+            {
+              name: 'source',
+              type: 'select',
+              required: true,
+              defaultValue: 'watcher',
+              admin: { width: '33%' },
+              options: [
+                { label: 'Watcher', value: 'watcher' },
+                { label: 'Historical import', value: 'historical_import' },
+                { label: 'Manual', value: 'manual' },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'firstDetectedAt',
+          type: 'date',
+          admin: { width: '50%' },
+        },
+        {
+          name: 'notes',
+          type: 'textarea',
+          maxLength: 5000,
+        },
+          ],
+        },
+        {
+          label: 'Publishing',
+          description: 'Related platform publishing records and their independent statuses.',
+          fields: [
+            {
+              name: 'publishingMetadataImport',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: './src/components/admin/EpisodeMetadataImport#EpisodeMetadataImport',
+                },
+              },
+            },
+            {
+              name: 'publishingRecords',
+              type: 'join',
+              collection: 'publishing-records',
+              on: 'episode',
+              admin: {
+                defaultColumns: ['platform', 'status', 'scheduledAt', 'publishedAt', 'updatedAt'],
+              },
+            },
+          ],
+        },
       ],
-    },
-    {
-      name: 'productionStage',
-      type: 'select',
-      required: true,
-      defaultValue: 'idea',
-      admin: { description: 'Manually track the latest completed production step.' },
-      options: [
-        { label: 'Idea', value: 'idea' },
-        { label: 'Script', value: 'script' },
-        { label: 'Voice', value: 'voice' },
-        { label: 'Render', value: 'render' },
-        { label: 'QA', value: 'qa' },
-        { label: 'Complete', value: 'complete' },
-      ],
-    },
-    {
-      name: 'source',
-      type: 'select',
-      required: true,
-      defaultValue: 'watcher',
-      options: [
-        { label: 'Watcher', value: 'watcher' },
-        { label: 'Historical import', value: 'historical_import' },
-        { label: 'Manual', value: 'manual' },
-      ],
-    },
-    {
-      name: 'firstDetectedAt',
-      type: 'date',
-    },
-    {
-      name: 'notes',
-      type: 'textarea',
-      maxLength: 5000,
     },
   ],
 }
