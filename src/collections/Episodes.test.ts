@@ -10,7 +10,8 @@ afterEach(() => {
 describe('Episodes collection', () => {
   it('uses the episodes slug and required channel relationship', () => {
     expect(Episodes.slug).toBe('episodes')
-    expect(Episodes.fields).toEqual(
+    const fields = Episodes.fields.flatMap((field) => field.type === 'row' ? field.fields : [field])
+    expect(fields).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ name: 'channel', type: 'relationship', relationTo: 'channels', required: true }),
         expect.objectContaining({ name: 'folderKey', type: 'text', required: true }),
