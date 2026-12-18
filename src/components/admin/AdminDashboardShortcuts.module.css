@@ -1,0 +1,18 @@
+.dashboard { --trk-border: var(--theme-elevation-250); --trk-panel: var(--theme-elevation-50); --trk-muted: var(--theme-elevation-500); width:100%; max-width:1480px; margin-inline:auto; color:var(--theme-text); }
+.dashboard .metrics { grid-template-columns:repeat(auto-fit,minmax(175px,1fr)) !important; gap:14px !important; margin:24px 0 28px !important; }
+.dashboard .metricCard { display:flex !important; flex-direction:column; justify-content:center; min-height:118px; border:1px solid var(--trk-border) !important; border-radius:12px !important; padding:20px 22px !important; background:var(--trk-panel) !important; box-shadow:0 1px 3px rgba(0,0,0,.08); transition:border-color .15s,transform .15s; }
+.dashboard .metricCard:hover,.dashboard .shortcut:hover { border-color:var(--theme-elevation-450) !important; transform:translateY(-1px); }
+.dashboard .metricCard span:first-child { font-size:34px !important; line-height:1.2 !important; margin-bottom:9px; font-variant-numeric:tabular-nums; }
+.dashboard .metricCard span:last-child { font-size:13px !important; line-height:1.4 !important; opacity:.78; }
+.dashboard .analytics { gap:16px !important; margin-bottom:20px !important; }
+.dashboard .panel { border:1px solid var(--trk-border) !important; border-radius:12px !important; background:var(--trk-panel) !important; padding:22px !important; min-width:0; }
+.dashboard .panel h3 { font-size:16px !important; line-height:1.4 !important; font-weight:650 !important; }
+.dashboard .track { display:block !important; height:8px !important; width:100% !important; background:var(--theme-elevation-200) !important; border-radius:99px !important; overflow:hidden !important; }
+.dashboard .fill { display:block !important; height:100% !important; min-height:8px; background:var(--theme-elevation-800) !important; border-radius:99px !important; }
+.dashboard .workQueues { gap:16px !important; margin-bottom:20px !important; }
+.dashboard .workQueues .panel p { overflow-wrap:anywhere; line-height:1.5; }
+.dashboard .workQueues .panel a { color:var(--theme-text); text-decoration:underline; text-underline-offset:3px; }
+.dashboard .shortcut { border:1px solid var(--trk-border) !important; border-radius:10px !important; background:var(--trk-panel) !important; padding:18px !important; transition:border-color .15s,transform .15s; }
+.dashboard a:focus-visible { outline:2px solid var(--theme-text); outline-offset:3px; }
+@media(max-width:760px) { .dashboard .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .dashboard .analytics,.dashboard .workQueues { grid-template-columns:minmax(0,1fr) !important; } .dashboard .metricCard { min-height:100px; padding:15px !important; } .dashboard .panel { padding:16px !important; } }
+@media(max-width:430px) { .dashboard .metrics { grid-template-columns:minmax(0,1fr) !important; } }
