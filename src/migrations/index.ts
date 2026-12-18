@@ -13,6 +13,8 @@ import * as watcherEvents from './20261218_010000_watcher_events';
 
 import * as watcherReconciliationStatus from './20261218_120000_watcher_reconciliation_status';
 
+import * as videoVersionRevisionUniqueness from './20261218_180000_video_version_revision_uniqueness';
+
 export const migrations = [
   {
     up: migration_20261217_075402_channels.up,
@@ -48,4 +50,5 @@ export const migrations = [
   { up: watcherNonceRels.up, down: watcherNonceRels.down, name: '20261217_235900_watcher_nonce_rels' },
   { up: watcherEvents.up, down: watcherEvents.down, name: '20261218_010000_watcher_events' },
   { up: watcherReconciliationStatus.up, down: watcherReconciliationStatus.down, name: '20261218_120000_watcher_reconciliation_status' },
+  { up: videoVersionRevisionUniqueness.up, down: videoVersionRevisionUniqueness.down, name: '20261218_180000_video_version_revision_uniqueness' },
 ];
