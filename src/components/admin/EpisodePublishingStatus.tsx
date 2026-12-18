@@ -39,6 +39,7 @@ export function EpisodePublishingStatus() {
   const [saving, setSaving] = useState<string | number | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [expanded, setExpanded] = useState<string | number | null>(null)
 
   const load = useCallback(async () => {
     if (!id) return
@@ -62,7 +63,7 @@ export function EpisodePublishingStatus() {
     }
   }, [id])
 
-  useEffect(() => { void load() }, [load])
+  useEffect(() => { void Promise.resolve().then(load) }, [load])
 
   const change = (recordId: string | number, patch: Partial<EditableRecord>) => {
     setNotice('')
@@ -100,6 +101,7 @@ export function EpisodePublishingStatus() {
         throw new Error(result?.errors?.[0]?.message || result?.message || `Save failed (${response.status})`)
       }
       await load()
+      setExpanded(null)
       setNotice(`${labels[record.platform]} publishing status saved.`)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to save changes')
@@ -123,15 +125,24 @@ export function EpisodePublishingStatus() {
           {error && <p role="alert" style={{ color: 'var(--theme-error-500)' }}>{error}</p>}
           {notice && <p role="status" style={{ color: 'var(--theme-success-500)' }}>{notice}</p>}
           {!loading && records.length === 0 && !error && (
-            <p>No publishing records found for this episode. Check the channel's enabled platforms.</p>
+            <p>No publishing records found for this episode. Check the channel enabled platforms.</p>
           )}
-          <div style={{ display: 'grid', gap: 16 }}>
+          <div style={{ display: 'grid', gap: 8 }}>
             {records.map((record) => (
               <div key={record.id} style={{
                 border: '1px solid var(--theme-elevation-150)',
-                borderRadius: 8, padding: 16, display: 'grid', gap: 12,
+                borderRadius: 6, padding: 12, display: 'grid', gap: 10,
               }}>
-                <strong>{labels[record.platform]}</strong>
+                <button type="button" onClick={() => setExpanded(expanded === record.id ? null : record.id)}
+                  aria-expanded={expanded === record.id}
+                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                    gap: 12, width: '100%', border: 0, background: 'transparent', color: 'inherit',
+                    cursor: 'pointer', padding: 4, textAlign: 'left' }}>
+                  <strong>{labels[record.platform]}</strong>
+                  <span>{statuses.find((item) => item.value === record.status)?.label}{record.dirty ? ' • Unsaved' : ''} {expanded === record.id ? '−' : '+'}</span>
+                </button>
+                {expanded === record.id && <div style={{ display: 'grid', gap: 12,
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
                 <label style={{ display: 'grid', gap: 6 }}>
                   Status
                   <select value={record.status} disabled={saving !== null}
@@ -173,6 +184,7 @@ export function EpisodePublishingStatus() {
                     {saving === record.id ? 'Saving…' : 'Save publishing status'}
                   </button>
                 </div>
+                </div>}
               </div>
             ))}
           </div>
