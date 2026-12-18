@@ -69,6 +69,7 @@ export const PublishingRecords: CollectionConfig = {
         { label: 'Unknown (historical)', value: 'unknown' },
         { label: 'Pending', value: 'pending' },
         { label: 'Planned', value: 'planned' },
+        { label: 'Uploaded (not yet scheduled or published)', value: 'uploaded' },
         { label: 'Scheduled', value: 'scheduled' },
         { label: 'Published', value: 'published' },
         { label: 'Skipped', value: 'skipped' },

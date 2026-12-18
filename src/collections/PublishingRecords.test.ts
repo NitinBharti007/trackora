@@ -8,6 +8,15 @@ async function validate(data: Record<string, unknown>, originalDoc?: Record<stri
 }
 
 describe('PublishingRecords validation', () => {
+  it('offers uploaded as a distinct manual publishing status', () => {
+    const status = PublishingRecords.fields.find((field) => 'name' in field && field.name === 'status')
+    expect(status).toMatchObject({ type: 'select', options: expect.arrayContaining([
+      expect.objectContaining({ value: 'uploaded' }),
+      expect.objectContaining({ value: 'scheduled' }),
+      expect.objectContaining({ value: 'published' }),
+    ]) })
+  })
+
   it('limits YouTube tags to 500 characters', async () => {
     await expect(validate({ platform: 'youtube', tags: 'x'.repeat(501) })).rejects.toThrow('500 characters')
     await expect(validate({ platform: 'youtube', tags: 'x'.repeat(500) })).resolves.toBeDefined()
