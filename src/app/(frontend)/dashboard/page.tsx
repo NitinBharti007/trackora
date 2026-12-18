@@ -62,7 +62,7 @@ export default async function DashboardPage() {
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Recent episodes</h2><Link className="text-sm text-indigo-700 underline" href="/admin/collections/episodes">View all</Link></div>
           <div className="mt-4 divide-y divide-slate-100">
-            {episodes.docs.slice(0, 12).map((episode) => <Link key={episode.id} href={`/admin/collections/episodes/${episode.id}`} className="block py-3 hover:text-indigo-700"><p className="font-medium">{episode.title}</p><p className="mt-1 text-xs text-slate-500">{channelNames.get(String(relatedId(episode.channel))) ?? 'Channel'} · {label(episode.productionStage)} · {label(episode.status)}</p></Link>)}
+            {episodes.docs.slice(0, 12).map((episode) => <Link key={episode.id} href={`/admin/collections/episodes/${episode.id}`} className="block py-3 hover:text-indigo-700"><p className="font-medium">{episode.title}</p><p className="mt-1 text-xs text-slate-500">{channelNames.get(String(relatedId(episode.channel))) ?? 'Channel'} · {label((episode as typeof episode & { productionStage?: string }).productionStage)} · {label(episode.status)}</p></Link>)}
             {episodes.docs.length === 0 && <p className="py-4 text-sm text-slate-500">No episodes yet.</p>}
           </div>
         </section>
