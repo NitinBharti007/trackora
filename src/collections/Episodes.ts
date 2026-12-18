@@ -197,15 +197,6 @@ export const Episodes: CollectionConfig = {
           label: 'Publishing',
           description: 'Related platform publishing records and their independent statuses.',
           fields: [
-        {
-          name: 'publishingStatusEditor',
-          type: 'ui',
-          admin: {
-            components: {
-              Field: './src/components/admin/EpisodePublishingStatus#EpisodePublishingStatus',
-            },
-          },
-        },
             {
               name: 'publishingRecords',
               type: 'join',
