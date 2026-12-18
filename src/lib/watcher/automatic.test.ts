@@ -51,6 +51,22 @@ describe('automatic watcher', () => {
     expect(receipts).toHaveLength(1)
     expect(JSON.parse(await readFile(options.queuePath, 'utf8'))).toEqual([])
   })
+  it('loads UTF-8 BOM state without losing seen entries', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'trackora-bom-'))
+    cleanup.push(root)
+    const statePath = path.join(root, 'state.json')
+    const queuePath = path.join(root, 'queue.json')
+    const seenKey = JSON.stringify(['Wobble & Dot', 'Videos/11/final.mp4'])
+    const seenRevision = JSON.stringify([123, '2026-12-18T00:00:00Z'])
+    await writeFile(statePath, '\uFEFF' + JSON.stringify({ [seenKey]: seenRevision }), 'utf8')
+    const watcher = await AutomaticWatcher.open({
+      roots: [], statePath, queuePath, baseUrl: 'http://localhost:3000',
+      deviceId: 'windows-pc-01', secret: 'x'.repeat(40),
+    })
+    expect((await watcher.cycle()).errors).toBe(0)
+    const persisted = JSON.parse((await readFile(statePath, 'utf8')).replace(/^\uFEFF/, '')) as Record<string, string>
+    expect(persisted[seenKey]).toBe(seenRevision)
+  })
   it('retains failed deliveries and retries without duplicate queue entries', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'trackora-auto-'))
     cleanup.push(root)
