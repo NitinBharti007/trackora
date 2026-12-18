@@ -49,16 +49,6 @@ export const Channels: CollectionConfig = {
       maxLength: 1000,
     },
     {
-      name: 'episodes',
-      type: 'join',
-      collection: 'episodes',
-      on: 'channel',
-      admin: {
-        defaultColumns: ['title', 'productionStage', 'status', 'updatedAt'],
-        description: 'Episodes belonging to this channel. Open an episode to manage its publishing status.',
-      },
-    },
-    {
       name: 'status',
       type: 'select',
       required: true,
@@ -68,6 +58,16 @@ export const Channels: CollectionConfig = {
         { label: 'Paused', value: 'paused' },
         { label: 'Archived', value: 'archived' },
       ],
+    },    {
+      name: 'episodes',
+      type: 'join',
+      collection: 'episodes',
+      on: 'channel',
+      admin: {
+        defaultColumns: ['title', 'productionStage', 'status', 'updatedAt'],
+        description: 'Episodes belonging to this channel. Open an episode to manage its publishing status.',
+      },
     },
+
   ],
 }
