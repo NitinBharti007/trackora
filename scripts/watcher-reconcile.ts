@@ -12,7 +12,7 @@ function loadLocalEnv() {
     }
   }
 }
-import { reconcileWatcherEvent } from '../src/lib/watcher/reconcile'
+import { reconcileReceipt } from '../src/lib/watcher/reconcile-receipt'
 import type { WatcherEvent } from '../src/lib/watcher/events'
 
 // Read-only by default. --apply explicitly creates missing episodes/candidates.
@@ -43,7 +43,7 @@ try {
         continue
       }
       try {
-        const outcome = await reconcileWatcherEvent(payload, event)
+        const outcome = await reconcileReceipt(payload, String(item.key), event)
         counts[outcome]++
         console.log('[' + outcome + ']', event.path)
       } catch (error) {
