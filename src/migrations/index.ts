@@ -17,6 +17,8 @@ import * as videoVersionRevisionUniqueness from './20261218_180000_video_version
 
 import * as episodeProductionStage from './20261218_190000_episode_production_stage';
 
+import * as publishingUploadedStatus from './20261218_200000_publishing_uploaded_status';
+
 export const migrations = [
   {
     up: migration_20261217_075402_channels.up,
@@ -54,4 +56,5 @@ export const migrations = [
   { up: watcherReconciliationStatus.up, down: watcherReconciliationStatus.down, name: '20261218_120000_watcher_reconciliation_status' },
   { up: videoVersionRevisionUniqueness.up, down: videoVersionRevisionUniqueness.down, name: '20261218_180000_video_version_revision_uniqueness' },
   { up: episodeProductionStage.up, down: episodeProductionStage.down, name: '20261218_190000_episode_production_stage' },
+  { up: publishingUploadedStatus.up, down: publishingUploadedStatus.down, name: '20261218_200000_publishing_uploaded_status' },
 ];
