@@ -70,6 +70,21 @@ export const Channels: CollectionConfig = {
           ],
         },
         {
+          label: 'Publishing templates',
+          description: 'Reusable publishing defaults linked to this channel.',
+          fields: [
+            {
+              name: 'publishingTemplates',
+              type: 'join',
+              collection: 'publishing-templates',
+              on: 'channel',
+              admin: {
+                defaultColumns: ['name', 'platform', 'isActive', 'updatedAt'],
+              },
+            },
+          ],
+        },
+        {
           label: 'Episodes',
           description: 'Related episodes linked to this channel. These records are managed separately.',
           fields: [
