@@ -23,13 +23,15 @@ export default async function AdminDashboardShortcuts() {
   const ownerEmail = process.env.TRACKORA_OWNER_EMAIL?.trim().toLowerCase()
   if (!ownerEmail || !user?.email || user.email.toLowerCase() !== ownerEmail) return null
 
-  const [channels, episodes, pendingReviews, scheduled, published, reviewQueue, upcomingPosts, publishingAgenda, stageCounts, platformCounts] = await Promise.all([
+  const [channels, episodes, pendingReviews, scheduled, published, overdue, reviewQueue, overduePosts, upcomingPosts, publishingAgenda, stageCounts, platformCounts] = await Promise.all([
     payload.count({ collection: 'channels', user, overrideAccess: false }),
     payload.count({ collection: 'episodes', user, overrideAccess: false }),
     payload.count({ collection: 'video-versions', where: { approvalStatus: { in: ['candidate', 'reapproval_required'] } }, user, overrideAccess: false }),
     payload.count({ collection: 'publishing-records', where: { status: { equals: 'scheduled' } }, user, overrideAccess: false }),
     payload.count({ collection: 'publishing-records', where: { status: { equals: 'published' } }, user, overrideAccess: false }),
+    payload.count({ collection: 'publishing-records', where: { and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { less_than: new Date().toISOString() } }] }, user, overrideAccess: false }),
     payload.find({ collection: 'video-versions', where: { approvalStatus: { in: ['candidate', 'reapproval_required'] } }, sort: '-updatedAt', limit: 5, depth: 0, user, overrideAccess: false }),
+    payload.find({ collection: 'publishing-records', where: { and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { less_than: new Date().toISOString() } }] }, sort: '-scheduledAt', limit: 5, depth: 0, user, overrideAccess: false }),
     payload.find({ collection: 'publishing-records', where: { and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: new Date().toISOString() } }] }, sort: 'scheduledAt', limit: 5, depth: 0, user, overrideAccess: false }),
     payload.find({ collection: 'publishing-records', where: { or: [{ and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: recentCutoff() } }] }, { and: [{ status: { equals: 'published' } }, { publishedAt: { greater_than_equal: recentCutoff() } }] }] }, sort: '-updatedAt', limit: 100, depth: 0, user, overrideAccess: false }),
     Promise.all(['idea', 'script', 'voice', 'render', 'qa', 'complete'].map((stage) => payload.count({ collection: 'episodes', where: { productionStage: { equals: stage } }, user, overrideAccess: false }))),
@@ -43,6 +45,7 @@ export default async function AdminDashboardShortcuts() {
     { label: 'Channels', value: channels.totalDocs, href: '/admin/collections/channels' },
     { label: 'Episodes', value: episodes.totalDocs, href: '/admin/collections/episodes' },
     { label: 'Awaiting review', value: pendingReviews.totalDocs, href: '/admin/collections/video-versions' },
+    { label: 'Overdue posts', value: overdue.totalDocs, href: '/admin/collections/publishing-records' },
     { label: 'Scheduled posts', value: scheduled.totalDocs, href: '/admin/collections/publishing-records' },
     { label: 'Published posts', value: published.totalDocs, href: '/admin/collections/publishing-records' },
   ]
@@ -93,6 +96,16 @@ export default async function AdminDashboardShortcuts() {
             <p key={video.id} style={{ marginBottom: 12 }}>
               <Link href={'/admin/collections/video-versions/' + video.id}>{video.fileName}</Link>
               <span style={{ display: 'block', fontSize: 12, opacity: 0.7 }}>{video.approvalStatus}</span>
+            </p>
+          ))}
+        </div>
+        <div className={styles.panel} style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16 }}>
+          <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 12 }}>Overdue scheduled posts</h3>
+          <p style={{ fontSize: 12, opacity: 0.7, marginBottom: 12 }}>Scheduled time has passed but the record is not marked published. Check the platform before updating its status.</p>
+          {overduePosts.docs.length === 0 ? <p>No overdue posts.</p> : overduePosts.docs.map((post) => (
+            <p key={post.id} style={{ marginBottom: 12 }}>
+              <Link href={'/admin/collections/publishing-records/' + post.id}>{post.title}</Link>
+              <span style={{ display: 'block', fontSize: 12, opacity: 0.7 }}>{post.platform} · {post.scheduledAt ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(post.scheduledAt)) + ' IST' : 'Date missing'}</span>
             </p>
           ))}
         </div>
