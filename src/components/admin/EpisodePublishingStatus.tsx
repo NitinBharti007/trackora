@@ -3,6 +3,7 @@
 import { useDocumentInfo } from '@payloadcms/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Facebook, Instagram, Youtube, ChevronDown, Save } from 'lucide-react'
+import './EpisodePublishingStatus.css'
 
 type Platform = 'youtube' | 'instagram' | 'facebook'
 type Status = 'unknown' | 'pending' | 'planned' | 'uploaded' | 'scheduled' | 'published' | 'skipped'
@@ -113,7 +114,7 @@ export function EpisodePublishingStatus() {
   }
 
   return (
-    <section style={{ marginTop: 24, marginBottom: 24 }} aria-label="Episode publishing status">
+    <section className="episode-publishing-editor" style={{ marginTop: 24, marginBottom: 24 }} aria-label="Episode publishing status">
       <h3 style={{ marginBottom: 8 }}>Publishing status</h3>
       <p style={{ marginBottom: 16, opacity: 0.75 }}>
         Track each enabled platform here. Saving does not publish to social networks.
@@ -157,38 +158,38 @@ export function EpisodePublishingStatus() {
                 </button>
                 {expanded === record.id && <div style={{ display: 'grid', gap: 12,
                   gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
-                <label style={{ display: 'grid', gap: 6 }}>
+                <label className="episode-publishing-editor__field">
                   Status
-                  <select value={record.status} disabled={saving !== null}
+                  <select className="episode-publishing-editor__control" value={record.status} disabled={saving !== null}
                     onChange={(event) => change(record.id, { status: event.target.value as Status })}
-                    style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }}>
+                    >
                     {statuses.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                 </label>
                 {record.status === 'scheduled' && (
-                  <label style={{ display: 'grid', gap: 6 }}>
+                  <label className="episode-publishing-editor__field">
                     Scheduled date and time
-                    <input type="datetime-local" value={dateInput(record.scheduledAt)}
+                    <input className="episode-publishing-editor__control" type="datetime-local" value={dateInput(record.scheduledAt)}
                       disabled={saving !== null}
                       onChange={(event) => change(record.id, { scheduledAt: dateValue(event.target.value) })}
-                      style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }} />
+                       />
                   </label>
                 )}
                 {record.status === 'published' && (
-                  <label style={{ display: 'grid', gap: 6 }}>
+                  <label className="episode-publishing-editor__field">
                     Published date and time
-                    <input type="datetime-local" value={dateInput(record.publishedAt)}
+                    <input className="episode-publishing-editor__control" type="datetime-local" value={dateInput(record.publishedAt)}
                       disabled={saving !== null}
                       onChange={(event) => change(record.id, { publishedAt: dateValue(event.target.value) })}
-                      style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }} />
+                       />
                   </label>
                 )}
-                <label style={{ display: 'grid', gap: 6 }}>
+                <label className="episode-publishing-editor__field">
                   Published URL (optional)
-                  <input type="url" value={record.publishedUrl ?? ''} disabled={saving !== null}
+                  <input className="episode-publishing-editor__control" type="url" value={record.publishedUrl ?? ''} disabled={saving !== null}
                     placeholder="https://..."
                     onChange={(event) => change(record.id, { publishedUrl: event.target.value })}
-                    style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-400)', borderRadius: 5, width: '100%', minHeight: 42, boxSizing: 'border-box' }} />
+                     />
                 </label>
                 <div style={{ display: 'flex', alignItems: 'end' }}>
                   <button className="btn btn--style-primary btn--size-medium" type="button" disabled={!record.dirty || saving !== null}
