@@ -29,7 +29,7 @@ export default async function AdminDashboardShortcuts() {
   const metrics = [
     { label: 'Channels', value: channels.totalDocs, href: '/admin/collections/channels' },
     { label: 'Episodes', value: episodes.totalDocs, href: '/admin/collections/episodes' },
-    { label: 'Awaiting review', value: pendingReviews.totalDocs, href: '/admin/collections/video-versions?where[approvalStatus][in]=candidate,reapproval_required' },
+    { label: 'Awaiting review', value: pendingReviews.totalDocs, href: '/admin/collections/video-versions' },
     { label: 'Scheduled posts', value: scheduled.totalDocs, href: '/admin/collections/publishing-records' },
     { label: 'Published posts', value: published.totalDocs, href: '/admin/collections/publishing-records' },
   ]
