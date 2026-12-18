@@ -64,7 +64,8 @@ describe('automatic watcher', () => {
       deviceId: 'windows-pc-01', secret: 'x'.repeat(40),
     })
     expect((await watcher.cycle()).errors).toBe(0)
-    expect(await readFile(statePath, 'utf8')).toContain(seenKey)
+    const persisted = JSON.parse((await readFile(statePath, 'utf8')).replace(/^\uFEFF/, '')) as Record<string, string>
+    expect(persisted[seenKey]).toBe(seenRevision)
   })
   it('retains failed deliveries and retries without duplicate queue entries', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'trackora-auto-'))
