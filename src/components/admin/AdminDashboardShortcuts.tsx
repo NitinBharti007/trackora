@@ -53,7 +53,7 @@ export default async function AdminDashboardShortcuts() {
       <p style={{ opacity: 0.72, marginBottom: 18 }}>Your production and publishing overview, directly inside Payload.</p>
       <div className={styles.metrics} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 22 }}>
         {metrics.map(({ label, value, href }) => (
-          <Link className={styles.metricCard} key={label} href={href} className={styles.shortcut} style={{ display: 'block', border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, color: 'inherit', textDecoration: 'none', background: 'var(--theme-elevation-50)' }}>
+          <Link className={styles.metricCard} key={label} href={href} style={{ display: 'block', border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, color: 'inherit', textDecoration: 'none', background: 'var(--theme-elevation-50)' }}>
             <span style={{ display: 'block', fontSize: 32, fontWeight: 700, letterSpacing: -1 }}>{value}</span>
             <span style={{ fontSize: 13, opacity: 0.75 }}>{label}</span>
           </Link>
