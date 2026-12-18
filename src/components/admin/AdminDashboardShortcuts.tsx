@@ -12,6 +12,10 @@ const sections = [
   { title: 'Watcher devices', description: 'Review registered local watcher devices', href: '/admin/collections/watcher-devices' },
 ]
 
+function recentCutoff() {
+  return new Date(Date.now() - 7 * 86400000).toISOString()
+}
+
 export default async function AdminDashboardShortcuts() {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
@@ -26,7 +30,7 @@ export default async function AdminDashboardShortcuts() {
     payload.count({ collection: 'publishing-records', where: { status: { equals: 'published' } }, user, overrideAccess: false }),
     payload.find({ collection: 'video-versions', where: { approvalStatus: { in: ['candidate', 'reapproval_required'] } }, sort: '-updatedAt', limit: 5, depth: 0, user, overrideAccess: false }),
     payload.find({ collection: 'publishing-records', where: { and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: new Date().toISOString() } }] }, sort: 'scheduledAt', limit: 5, depth: 0, user, overrideAccess: false }),
-    payload.find({ collection: 'publishing-records', where: { or: [{ and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: new Date(Date.now() - 7 * 86400000).toISOString() } }] }, { and: [{ status: { equals: 'published' } }, { publishedAt: { greater_than_equal: new Date(Date.now() - 7 * 86400000).toISOString() } }] }] }, sort: '-updatedAt', limit: 100, depth: 0, user, overrideAccess: false }),
+    payload.find({ collection: 'publishing-records', where: { or: [{ and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: recentCutoff() } }] }, { and: [{ status: { equals: 'published' } }, { publishedAt: { greater_than_equal: recentCutoff() } }] }] }, sort: '-updatedAt', limit: 100, depth: 0, user, overrideAccess: false }),
   ])
 
   const metrics = [
