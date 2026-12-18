@@ -57,6 +57,19 @@ describe('final approval safeguards', () => {
     )
   })
 
+  it('prevents approving a missing video', async () => {
+    await expect(run({ episode: 10, fileStatus: 'missing', approvalStatus: 'approved' })).rejects.toThrow(
+      'A missing file cannot be approved',
+    )
+  })
+
+  it('prevents marking an approved video missing without removing approval', async () => {
+    await expect(run(
+      { fileStatus: 'missing' },
+      { id: 1, episode: 10, fileStatus: 'available', approvalStatus: 'approved' },
+    )).rejects.toThrow('A missing file cannot be approved')
+  })
+
   it('allows a first approval', async () => {
     const { result } = await run({ episode: 10, approvalStatus: 'approved' })
     expect(result.approvalStatus).toBe('approved')
