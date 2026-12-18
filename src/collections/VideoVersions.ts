@@ -4,7 +4,7 @@ import { isOwner } from '../lib/auth/is-owner'
 
 /**
  * Stores metadata for local video files. Never upload MP4 bytes to Payload.
- * Final approval is checked on writes; database-level concurrency protection is pending.
+ * Final approval is checked on writes and guarded by a database-level unique index.
  */
 export const VideoVersions: CollectionConfig = {
   slug: 'video-versions',
@@ -42,6 +42,8 @@ export const VideoVersions: CollectionConfig = {
 
         const status = data.approvalStatus ?? previous?.approvalStatus ?? 'candidate'
         if (status === 'approved') {
+          const fileStatus = data.fileStatus ?? (originalDoc as { fileStatus?: string } | undefined)?.fileStatus ?? 'available'
+          if (fileStatus !== 'available') throw new APIError('A missing file cannot be approved.', 400)
           if (!episode) throw new APIError('An episode is required for approval.', 400)
           const existing = await req.payload.find({
             collection: 'video-versions',
