@@ -23,7 +23,28 @@ export const PublishingRecords: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      ({ data, originalDoc }) => {
+      async ({ data, originalDoc, operation, req }) => {
+        // A publishing record must target a platform enabled on its episode's channel.
+        // Validate on create or when either relationship/platform is changed.
+        if (operation === 'create' || data.episode !== undefined || data.platform !== undefined) {
+          const old = originalDoc as { episode?: number | string | { id: number | string }; platform?: string } | undefined
+          const episodeValue = data.episode ?? old?.episode
+          const episodeId = typeof episodeValue === 'object' ? episodeValue?.id : episodeValue
+          const targetPlatform = data.platform ?? old?.platform
+          if (episodeId && targetPlatform) {
+            const episode = await req.payload.findByID({
+              collection: 'episodes', id: episodeId, depth: 0, overrideAccess: true, req,
+            })
+            const channelValue = episode.channel
+            const channelId = typeof channelValue === 'object' ? channelValue?.id : channelValue
+            const channel = await req.payload.findByID({
+              collection: 'channels', id: channelId, depth: 0, overrideAccess: true, req,
+            })
+            if (!channel.platforms?.includes(targetPlatform as 'youtube' | 'instagram' | 'facebook')) {
+              throw new APIError('This platform is not enabled for the episode channel.', 400)
+            }
+          }
+        }
         const previous = originalDoc as
           | { platform?: string; status?: string; tags?: string; description?: string }
           | undefined
