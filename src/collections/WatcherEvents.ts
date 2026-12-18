@@ -5,7 +5,7 @@ import { isOwner } from '../lib/auth/is-owner'
 export const WatcherEvents: CollectionConfig = {
   slug: 'watcher-events',
   labels: { singular: 'Watcher Receipt', plural: 'Watcher Receipts' },
-  admin: { useAsTitle: 'path', defaultColumns: ['path', 'deviceId', 'createdAt'] },
+  admin: { useAsTitle: 'path', defaultColumns: ['path', 'reconciliationStatus', 'reconciledAt', 'createdAt'] },
   versions: false,
   access: {
     read: ({ req }) => isOwner(req),
@@ -21,5 +21,8 @@ export const WatcherEvents: CollectionConfig = {
     { name: 'sizeBytes', type: 'number', required: true, min: 0 },
     { name: 'modifiedAt', type: 'date', required: true },
     { name: 'sha256', type: 'text', required: true, maxLength: 64 },
+    { name: 'reconciliationStatus', type: 'select', defaultValue: 'pending', required: true, index: true, options: ['pending', 'created', 'updated', 'unchanged', 'ignored', 'failed'] },
+    { name: 'reconciledAt', type: 'date' },
+    { name: 'reconciliationError', type: 'text', maxLength: 500 },
   ],
 }
