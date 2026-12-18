@@ -21,6 +21,7 @@ export default buildConfig({
     user: Users.slug,
     components: {
       beforeNavLinks: ['./src/components/admin/NativeNavIcons'],
+      beforeDashboard: ['./src/components/admin/AdminDashboardShortcuts'],
     },
   },
   collections: [Channels, Episodes, VideoVersions, PublishingRecords, PublishingTemplates, WatcherDevices, ActivityLogs, WatcherNonces, WatcherEvents, Users],
