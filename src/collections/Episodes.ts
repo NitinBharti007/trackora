@@ -165,6 +165,15 @@ export const Episodes: CollectionConfig = {
       type: 'date',
     },
     {
+      name: 'publishingStatusEditor',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: './src/components/admin/EpisodePublishingStatus#EpisodePublishingStatus',
+        },
+      },
+    },
+    {
       name: 'notes',
       type: 'textarea',
       maxLength: 5000,
