@@ -24,7 +24,7 @@ describe('watcher episode reconciliation', () => {
     const { payload, create } = setup()
     expect(await reconcileWatcherEvent(payload, event)).toBe('created')
     expect(create).toHaveBeenCalledTimes(2)
-    expect(create.mock.calls[0]?.[0]).toMatchObject({ collection: 'episodes', data: { status: 'detected', source: 'watcher' } })
+    expect(create.mock.calls[0]?.[0]).toMatchObject({ collection: 'episodes', data: { status: 'detected', source: 'watcher', productionStage: 'idea' } })
     expect(create.mock.calls[1]?.[0]).toMatchObject({ collection: 'video-versions', data: { approvalStatus: 'candidate', fileStatus: 'available' } })
   })
   it('does not duplicate an existing matching version', async () => {

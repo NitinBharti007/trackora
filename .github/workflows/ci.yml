@@ -17,6 +17,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm exec payload generate:types
+        env:
+          PAYLOAD_SECRET: ci-only-not-for-production
+          DATABASE_URI: postgresql://postgres:postgres@localhost:5432/trackora
+          TRACKORA_OWNER_EMAIL: ci-owner@example.com
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
