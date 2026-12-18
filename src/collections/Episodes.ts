@@ -198,6 +198,15 @@ export const Episodes: CollectionConfig = {
           description: 'Related platform publishing records and their independent statuses.',
           fields: [
             {
+              name: 'publishingMetadataImport',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: './src/components/admin/EpisodeMetadataImport#EpisodeMetadataImport',
+                },
+              },
+            },
+            {
               name: 'publishingRecords',
               type: 'join',
               collection: 'publishing-records',
