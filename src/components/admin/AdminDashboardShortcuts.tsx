@@ -1,3 +1,4 @@
+import styles from './AdminDashboardShortcuts.module.css'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
@@ -47,19 +48,19 @@ export default async function AdminDashboardShortcuts() {
   ]
 
   return (
-    <section aria-label="Trackora creator workspace" style={{ marginBottom: 28 }}>
+    <section className={styles.dashboard} aria-label="Trackora creator workspace" style={{ marginBottom: 28 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 6 }}><div><span style={{ display: 'block', fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase', opacity: 0.65, marginBottom: 6 }}>Trackora / Overview</span><h2 style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5 }}>Creator workspace</h2></div><Link href="/admin/collections/episodes/create" style={{ display: 'inline-flex', padding: '10px 14px', borderRadius: 7, background: 'var(--theme-text)', color: 'var(--theme-bg)', textDecoration: 'none', fontWeight: 600, fontSize: 13 }}>+ New episode</Link></div>
       <p style={{ opacity: 0.72, marginBottom: 18 }}>Your production and publishing overview, directly inside Payload.</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 22 }}>
+      <div className={styles.metrics} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 22 }}>
         {metrics.map(({ label, value, href }) => (
-          <Link key={label} href={href} style={{ display: 'block', border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, color: 'inherit', textDecoration: 'none', background: 'var(--theme-elevation-50)' }}>
+          <Link className={styles.metricCard} key={label} href={href} className={styles.shortcut} style={{ display: 'block', border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, color: 'inherit', textDecoration: 'none', background: 'var(--theme-elevation-50)' }}>
             <span style={{ display: 'block', fontSize: 32, fontWeight: 700, letterSpacing: -1 }}>{value}</span>
             <span style={{ fontSize: 13, opacity: 0.75 }}>{label}</span>
           </Link>
         ))}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 10, padding: 20, background: 'var(--theme-elevation-50)' }}>
+      <div className={styles.analytics} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginBottom: 24 }}>
+        <div className={styles.panel} style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 10, padding: 20, background: 'var(--theme-elevation-50)' }}>
           <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 5 }}>Production pipeline</h3>
           <p style={{ fontSize: 12, opacity: 0.65, marginBottom: 18 }}>Episodes by current production stage</p>
           {stageNames.map((name, index) => {
@@ -67,11 +68,11 @@ export default async function AdminDashboardShortcuts() {
             const percentage = episodes.totalDocs ? Math.round(count / episodes.totalDocs * 100) : 0
             return <div key={name} style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}><span>{name}</span><strong>{count} <span style={{ fontWeight: 400, opacity: 0.55 }}>({percentage}%)</span></strong></div>
-              <div style={{ height: 7, background: 'var(--theme-elevation-200)', borderRadius: 10, overflow: 'hidden' }}><div style={{ height: '100%', width: percentage + '%', background: 'var(--theme-text)', borderRadius: 10, opacity: index === 5 ? 0.9 : 0.55 }} /></div>
+              <div className={styles.track} style={{ height: 7, background: 'var(--theme-elevation-200)', borderRadius: 10, overflow: 'hidden' }}><div className={styles.fill} style={{ height: '100%', width: percentage + '%', background: 'var(--theme-text)', borderRadius: 10, opacity: index === 5 ? 0.9 : 0.55 }} /></div>
             </div>
           })}
         </div>
-        <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 10, padding: 20, background: 'var(--theme-elevation-50)' }}>
+        <div className={styles.panel} style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 10, padding: 20, background: 'var(--theme-elevation-50)' }}>
           <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 5 }}>Platform distribution</h3>
           <p style={{ fontSize: 12, opacity: 0.65, marginBottom: 18 }}>Publishing records by platform</p>
           {platformNames.map((name, index) => {
@@ -79,14 +80,14 @@ export default async function AdminDashboardShortcuts() {
             const percentage = totalPlatformRecords ? Math.round(count / totalPlatformRecords * 100) : 0
             return <div key={name} style={{ marginBottom: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 7 }}><span>{name}</span><strong>{count} <span style={{ fontWeight: 400, opacity: 0.55 }}>({percentage}%)</span></strong></div>
-              <div style={{ height: 9, background: 'var(--theme-elevation-200)', borderRadius: 10, overflow: 'hidden' }}><div style={{ height: '100%', width: percentage + '%', background: 'var(--theme-text)', borderRadius: 10, opacity: 0.8 - index * 0.2 }} /></div>
+              <div className={styles.track} style={{ height: 9, background: 'var(--theme-elevation-200)', borderRadius: 10, overflow: 'hidden' }}><div className={styles.fill} style={{ height: '100%', width: percentage + '%', background: 'var(--theme-text)', borderRadius: 10, opacity: 0.8 - index * 0.2 }} /></div>
             </div>
           })}
           <p style={{ fontSize: 12, opacity: 0.65, marginTop: 18 }}>Each record represents one episode on one platform.</p>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16 }}>
+      <div className={styles.workQueues} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginBottom: 24 }}>
+        <div className={styles.panel} style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16 }}>
           <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 12 }}>Awaiting video review</h3>
           {reviewQueue.docs.length === 0 ? <p>No pending reviews.</p> : reviewQueue.docs.map((video) => (
             <p key={video.id} style={{ marginBottom: 12 }}>
@@ -95,7 +96,7 @@ export default async function AdminDashboardShortcuts() {
             </p>
           ))}
         </div>
-        <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16 }}>
+        <div className={styles.panel} style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16 }}>
           <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 12 }}>Upcoming scheduled posts</h3>
           {upcomingPosts.docs.length === 0 ? <p>No upcoming scheduled posts.</p> : upcomingPosts.docs.map((post) => (
             <p key={post.id} style={{ marginBottom: 12 }}>
@@ -105,7 +106,7 @@ export default async function AdminDashboardShortcuts() {
           ))}
         </div>
       </div>
-      <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, marginBottom: 24 }}>
+      <div className={styles.panel} style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, marginBottom: 24 }}>
         <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 8 }}>Publishing agenda</h3>
         <p style={{ opacity: 0.7, marginBottom: 12 }}>Recent and upcoming scheduled or published posts. Dates shown in IST.</p>
         {publishingAgenda.docs.length === 0 ? <p>No publishing activity in this period.</p> : (
@@ -130,7 +131,7 @@ export default async function AdminDashboardShortcuts() {
       <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Manage workflow</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
         {sections.map(({ title, description, href }) => (
-          <Link key={href} href={href} style={{ display: 'block', border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, color: 'inherit', textDecoration: 'none', background: 'var(--theme-elevation-50)' }}>
+          <Link key={href} href={href} className={styles.shortcut} style={{ display: 'block', border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, color: 'inherit', textDecoration: 'none', background: 'var(--theme-elevation-50)' }}>
             <strong style={{ display: 'block', marginBottom: 7 }}>{title} →</strong>
             <span style={{ fontSize: 13, opacity: 0.75, lineHeight: 1.5 }}>{description}</span>
           </Link>
