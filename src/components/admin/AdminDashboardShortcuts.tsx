@@ -18,7 +18,7 @@ export default async function AdminDashboardShortcuts() {
   const ownerEmail = process.env.TRACKORA_OWNER_EMAIL?.trim().toLowerCase()
   if (!ownerEmail || !user?.email || user.email.toLowerCase() !== ownerEmail) return null
 
-  const [channels, episodes, pendingReviews, scheduled, published, reviewQueue, upcomingPosts] = await Promise.all([
+  const [channels, episodes, pendingReviews, scheduled, published, reviewQueue, upcomingPosts, publishingAgenda] = await Promise.all([
     payload.count({ collection: 'channels', user, overrideAccess: false }),
     payload.count({ collection: 'episodes', user, overrideAccess: false }),
     payload.count({ collection: 'video-versions', where: { approvalStatus: { in: ['candidate', 'reapproval_required'] } }, user, overrideAccess: false }),
@@ -26,6 +26,7 @@ export default async function AdminDashboardShortcuts() {
     payload.count({ collection: 'publishing-records', where: { status: { equals: 'published' } }, user, overrideAccess: false }),
     payload.find({ collection: 'video-versions', where: { approvalStatus: { in: ['candidate', 'reapproval_required'] } }, sort: '-updatedAt', limit: 5, depth: 0, user, overrideAccess: false }),
     payload.find({ collection: 'publishing-records', where: { and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: new Date().toISOString() } }] }, sort: 'scheduledAt', limit: 5, depth: 0, user, overrideAccess: false }),
+    payload.find({ collection: 'publishing-records', where: { or: [{ and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: new Date(Date.now() - 7 * 86400000).toISOString() } }] }, { and: [{ status: { equals: 'published' } }, { publishedAt: { greater_than_equal: new Date(Date.now() - 7 * 86400000).toISOString() } }] }] }, sort: '-updatedAt', limit: 100, depth: 0, user, overrideAccess: false }),
   ])
 
   const metrics = [
@@ -67,6 +68,28 @@ export default async function AdminDashboardShortcuts() {
             </p>
           ))}
         </div>
+      </div>
+      <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, marginBottom: 24 }}>
+        <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 8 }}>Publishing agenda</h3>
+        <p style={{ opacity: 0.7, marginBottom: 12 }}>Recent and upcoming scheduled or published posts. Dates shown in IST.</p>
+        {publishingAgenda.docs.length === 0 ? <p>No publishing activity in this period.</p> : (
+          <div style={{ display: 'grid', gap: 8 }}>
+            {publishingAgenda.docs
+              .filter((post) => post.status === 'scheduled' ? Boolean(post.scheduledAt) : Boolean(post.publishedAt))
+              .sort((a, b) => new Date(a.status === 'scheduled' ? a.scheduledAt! : a.publishedAt!).getTime() - new Date(b.status === 'scheduled' ? b.scheduledAt! : b.publishedAt!).getTime())
+              .slice(0, 30)
+              .map((post) => {
+                const date = post.status === 'scheduled' ? post.scheduledAt : post.publishedAt
+                return (
+                  <div key={post.id} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'baseline', padding: '8px 0', borderBottom: '1px solid var(--theme-elevation-150)' }}>
+                    <span style={{ minWidth: 155, fontSize: 12, opacity: 0.7 }}>{new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date!))}</span>
+                    <Link href={'/admin/collections/publishing-records/' + post.id} style={{ flex: 1, color: 'inherit' }}>{post.title}</Link>
+                    <span style={{ fontSize: 12, opacity: 0.7 }}>{post.platform} · {post.status}</span>
+                  </div>
+                )
+              })}
+          </div>
+        )}
       </div>
       <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Manage workflow</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
