@@ -14,6 +14,7 @@ describe('Episodes collection', () => {
       expect.arrayContaining([
         expect.objectContaining({ name: 'channel', type: 'relationship', relationTo: 'channels', required: true }),
         expect.objectContaining({ name: 'folderKey', type: 'text', required: true }),
+        expect.objectContaining({ name: 'productionStage', type: 'select', required: true, defaultValue: 'idea' }),
       ]),
     )
   })

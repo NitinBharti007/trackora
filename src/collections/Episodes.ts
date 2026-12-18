@@ -11,7 +11,7 @@ export const Episodes: CollectionConfig = {
   labels: { singular: 'Episode', plural: 'Episodes' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'channel', 'status', 'updatedAt'],
+    defaultColumns: ['title', 'channel', 'productionStage', 'status', 'updatedAt'],
   },
   access: {
     read: ({ req }) => isOwner(req),
@@ -132,6 +132,21 @@ export const Episodes: CollectionConfig = {
         { label: 'In review', value: 'in_review' },
         { label: 'Ready', value: 'ready' },
         { label: 'Archived', value: 'archived' },
+      ],
+    },
+    {
+      name: 'productionStage',
+      type: 'select',
+      required: true,
+      defaultValue: 'idea',
+      admin: { description: 'Manually track the latest completed production step.' },
+      options: [
+        { label: 'Idea', value: 'idea' },
+        { label: 'Script', value: 'script' },
+        { label: 'Voice', value: 'voice' },
+        { label: 'Render', value: 'render' },
+        { label: 'QA', value: 'qa' },
+        { label: 'Complete', value: 'complete' },
       ],
     },
     {
