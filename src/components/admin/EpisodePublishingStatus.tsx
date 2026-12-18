@@ -198,10 +198,9 @@ export function EpisodePublishingStatus() {
                     <label htmlFor={`publishing-url-${record.id}`} style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>Published URL (optional)</label>
                     <TextInput
                       path={`publishing-url-${record.id}`}
-                      name={`publishing-url-${record.id}`}
                       value={record.publishedUrl ?? ''}
                       placeholder="https://..."
-                      onChange={(event) => change(record.id, { publishedUrl: event.target.value })}
+                      onChange={(event: React.ChangeEvent<HTMLInputElement>) => change(record.id, { publishedUrl: event.target.value })}
                       readOnly={saving !== null}
                     />
                   </div>
