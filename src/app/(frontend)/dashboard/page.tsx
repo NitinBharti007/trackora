@@ -48,7 +48,7 @@ export default async function DashboardPage() {
     <main className="mx-auto max-w-6xl px-5 py-10">
       <header className="mb-9 flex flex-wrap items-center justify-between gap-4">
         <div><p className="text-sm font-semibold tracking-widest text-indigo-700">TRACKORA</p><h1 className="mt-2 text-3xl font-bold">Creator dashboard</h1><p className="mt-2 text-slate-600">Your production, review and publishing overview.</p></div>
-        <Link href="/admin" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">Manage in admin</Link>
+        <div className="flex gap-3"><Link href="/calendar" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium">Calendar</Link><Link href="/admin" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">Manage in admin</Link></div>
       </header>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Overview">
         {[
