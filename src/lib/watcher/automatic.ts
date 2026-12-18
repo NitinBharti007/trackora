@@ -39,7 +39,7 @@ export class AutomaticWatcher {
     const queue = await WatcherQueue.open<WatcherDeliveryPayload>(options.queuePath)
     let seen: Seen = Object.create(null) as Seen
     try {
-      const parsed: unknown = JSON.parse(await readFile(options.statePath, 'utf8'))
+      const parsed: unknown = JSON.parse((await readFile(options.statePath, 'utf8')).replace(/^\uFEFF/, ''))
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
           !Object.entries(parsed).every(([key, value]) => key.length < 4096 && typeof value === 'string' && value.length < 4096))
         throw new Error('Invalid watcher state file.')
