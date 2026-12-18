@@ -9,7 +9,7 @@ export async function reconcileReceipt(payload: Payload, key: string, event: Wat
     limit: 1, depth: 0, overrideAccess: true,
   })
   if (!receipt.docs[0]) throw new Error('Watcher receipt not found')
-  const id = receipt.docs[0].id
+  const id = (receipt.docs[0] as unknown as { id: number | string }).id
   try {
     const outcome = await reconcileWatcherEvent(payload, event)
     await payload.update({
