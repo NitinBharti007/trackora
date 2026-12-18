@@ -1,9 +1,9 @@
 'use client'
 
-import { useDocumentInfo } from '@payloadcms/ui'
+import { Button, SelectInput, TextInput, useDocumentInfo } from '@payloadcms/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Facebook, Instagram, Youtube, ChevronDown, Save } from 'lucide-react'
-import './EpisodePublishingStatus.css'
+
 
 type Platform = 'youtube' | 'instagram' | 'facebook'
 type Status = 'unknown' | 'pending' | 'planned' | 'uploaded' | 'scheduled' | 'published' | 'skipped'
@@ -114,7 +114,7 @@ export function EpisodePublishingStatus() {
   }
 
   return (
-    <section className="episode-publishing-editor" style={{ marginTop: 24, marginBottom: 24 }} aria-label="Episode publishing status">
+    <section style={{ marginTop: 24, marginBottom: 24 }} aria-label="Episode publishing status">
       <h3 style={{ marginBottom: 8 }}>Publishing status</h3>
       <p style={{ marginBottom: 16, opacity: 0.75 }}>
         Track each enabled platform here. Saving does not publish to social networks.
@@ -156,51 +156,68 @@ export function EpisodePublishingStatus() {
                     <ChevronDown size={17} aria-hidden="true" style={{ transform: expanded === record.id ? 'rotate(180deg)' : undefined, transition: 'transform 150ms' }} />
                   </span>
                 </button>
-                {expanded === record.id && <div style={{ display: 'grid', gap: 12,
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
-                <label className="episode-publishing-editor__field">
-                  Status
-                  <select className="episode-publishing-editor__control" value={record.status} disabled={saving !== null}
-                    onChange={(event) => change(record.id, { status: event.target.value as Status })}
+                {expanded === record.id && <div style={{
+                  display: 'grid', gap: 16,
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+                  alignItems: 'end',
+                }}>
+                  <div style={{ minWidth: 0 }}>
+                    <label htmlFor={`publishing-status-${record.id}`} style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>Status</label>
+                    <SelectInput
+                      path={`publishing-status-${record.id}`}
+                      name={`publishing-status-${record.id}`}
+                      options={statuses}
+                      value={record.status}
+                      onChange={(option) => change(record.id, { status: (option as { value: Status }).value })}
+                      readOnly={saving !== null}
+                    />
+                  </div>
+                  {record.status === 'scheduled' && (
+                    <label style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+                      Scheduled date and time
+                      <input type="datetime-local" value={dateInput(record.scheduledAt)}
+                        disabled={saving !== null}
+                        onChange={(event) => change(record.id, { scheduledAt: dateValue(event.target.value) })}
+                        className="date-time-picker__input"
+                        style={{ width: '100%', minHeight: 40, color: 'inherit', background: 'transparent',
+                          border: '1px solid var(--theme-elevation-250)', borderRadius: 4, padding: 8 }} />
+                    </label>
+                  )}
+                  {record.status === 'published' && (
+                    <label style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+                      Published date and time
+                      <input type="datetime-local" value={dateInput(record.publishedAt)}
+                        disabled={saving !== null}
+                        onChange={(event) => change(record.id, { publishedAt: dateValue(event.target.value) })}
+                        className="date-time-picker__input"
+                        style={{ width: '100%', minHeight: 40, color: 'inherit', background: 'transparent',
+                          border: '1px solid var(--theme-elevation-250)', borderRadius: 4, padding: 8 }} />
+                    </label>
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <label htmlFor={`publishing-url-${record.id}`} style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>Published URL (optional)</label>
+                    <TextInput
+                      path={`publishing-url-${record.id}`}
+                      name={`publishing-url-${record.id}`}
+                      value={record.publishedUrl ?? ''}
+                      placeholder="https://..."
+                      onChange={(event) => change(record.id, { publishedUrl: event.target.value })}
+                      readOnly={saving !== null}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'end' }}>
+                    <Button
+                      buttonStyle="primary"
+                      size="medium"
+                      disabled={!record.dirty || saving !== null}
+                      onClick={() => void save(record)}
                     >
-                    {statuses.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                  </select>
-                </label>
-                {record.status === 'scheduled' && (
-                  <label className="episode-publishing-editor__field">
-                    Scheduled date and time
-                    <input className="episode-publishing-editor__control" type="datetime-local" value={dateInput(record.scheduledAt)}
-                      disabled={saving !== null}
-                      onChange={(event) => change(record.id, { scheduledAt: dateValue(event.target.value) })}
-                       />
-                  </label>
-                )}
-                {record.status === 'published' && (
-                  <label className="episode-publishing-editor__field">
-                    Published date and time
-                    <input className="episode-publishing-editor__control" type="datetime-local" value={dateInput(record.publishedAt)}
-                      disabled={saving !== null}
-                      onChange={(event) => change(record.id, { publishedAt: dateValue(event.target.value) })}
-                       />
-                  </label>
-                )}
-                <label className="episode-publishing-editor__field">
-                  Published URL (optional)
-                  <input className="episode-publishing-editor__control" type="url" value={record.publishedUrl ?? ''} disabled={saving !== null}
-                    placeholder="https://..."
-                    onChange={(event) => change(record.id, { publishedUrl: event.target.value })}
-                     />
-                </label>
-                <div style={{ display: 'flex', alignItems: 'end' }}>
-                  <button className="btn btn--style-primary btn--size-medium" type="button" disabled={!record.dirty || saving !== null}
-                    onClick={() => void save(record)}
-                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                      padding: '10px 16px', borderRadius: 5, fontWeight: 600, cursor: record.dirty ? 'pointer' : 'not-allowed',
-                      border: '1px solid var(--theme-elevation-400)' }}>
-                    <Save size={16} aria-hidden="true" />
-                    {saving === record.id ? 'Saving…' : 'Save changes'}
-                  </button>
-                </div>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                        <Save size={16} aria-hidden="true" />
+                        {saving === record.id ? 'Saving…' : 'Save changes'}
+                      </span>
+                    </Button>
+                  </div>
                 </div>}
               </div>
               )
