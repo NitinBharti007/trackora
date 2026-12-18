@@ -22,7 +22,7 @@ export default async function AdminDashboardShortcuts() {
   const ownerEmail = process.env.TRACKORA_OWNER_EMAIL?.trim().toLowerCase()
   if (!ownerEmail || !user?.email || user.email.toLowerCase() !== ownerEmail) return null
 
-  const [channels, episodes, pendingReviews, scheduled, published, reviewQueue, upcomingPosts, publishingAgenda] = await Promise.all([
+  const [channels, episodes, pendingReviews, scheduled, published, reviewQueue, upcomingPosts, publishingAgenda, stageCounts, platformCounts] = await Promise.all([
     payload.count({ collection: 'channels', user, overrideAccess: false }),
     payload.count({ collection: 'episodes', user, overrideAccess: false }),
     payload.count({ collection: 'video-versions', where: { approvalStatus: { in: ['candidate', 'reapproval_required'] } }, user, overrideAccess: false }),
@@ -31,8 +31,13 @@ export default async function AdminDashboardShortcuts() {
     payload.find({ collection: 'video-versions', where: { approvalStatus: { in: ['candidate', 'reapproval_required'] } }, sort: '-updatedAt', limit: 5, depth: 0, user, overrideAccess: false }),
     payload.find({ collection: 'publishing-records', where: { and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: new Date().toISOString() } }] }, sort: 'scheduledAt', limit: 5, depth: 0, user, overrideAccess: false }),
     payload.find({ collection: 'publishing-records', where: { or: [{ and: [{ status: { equals: 'scheduled' } }, { scheduledAt: { greater_than_equal: recentCutoff() } }] }, { and: [{ status: { equals: 'published' } }, { publishedAt: { greater_than_equal: recentCutoff() } }] }] }, sort: '-updatedAt', limit: 100, depth: 0, user, overrideAccess: false }),
+    Promise.all(['idea', 'script', 'voice', 'render', 'qa', 'complete'].map((stage) => payload.count({ collection: 'episodes', where: { productionStage: { equals: stage } }, user, overrideAccess: false }))),
+    Promise.all(['youtube', 'instagram', 'facebook'].map((platform) => payload.count({ collection: 'publishing-records', where: { platform: { equals: platform } }, user, overrideAccess: false }))),
   ])
 
+  const stageNames = ['Idea', 'Script', 'Voice', 'Render', 'QA', 'Complete']
+  const platformNames = ['YouTube', 'Instagram', 'Facebook']
+  const totalPlatformRecords = platformCounts.reduce((sum, count) => sum + count.totalDocs, 0)
   const metrics = [
     { label: 'Channels', value: channels.totalDocs, href: '/admin/collections/channels' },
     { label: 'Episodes', value: episodes.totalDocs, href: '/admin/collections/episodes' },
@@ -43,15 +48,42 @@ export default async function AdminDashboardShortcuts() {
 
   return (
     <section aria-label="Trackora creator workspace" style={{ marginBottom: 28 }}>
-      <h2 style={{ fontSize: 22, fontWeight: 650, marginBottom: 6 }}>Creator workspace</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 6 }}><div><span style={{ display: 'block', fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase', opacity: 0.65, marginBottom: 6 }}>Trackora / Overview</span><h2 style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5 }}>Creator workspace</h2></div><Link href="/admin/collections/episodes/create" style={{ display: 'inline-flex', padding: '10px 14px', borderRadius: 7, background: 'var(--theme-text)', color: 'var(--theme-bg)', textDecoration: 'none', fontWeight: 600, fontSize: 13 }}>+ New episode</Link></div>
       <p style={{ opacity: 0.72, marginBottom: 18 }}>Your production and publishing overview, directly inside Payload.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 22 }}>
         {metrics.map(({ label, value, href }) => (
           <Link key={label} href={href} style={{ display: 'block', border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16, color: 'inherit', textDecoration: 'none', background: 'var(--theme-elevation-50)' }}>
-            <span style={{ display: 'block', fontSize: 27, fontWeight: 700 }}>{value}</span>
+            <span style={{ display: 'block', fontSize: 32, fontWeight: 700, letterSpacing: -1 }}>{value}</span>
             <span style={{ fontSize: 13, opacity: 0.75 }}>{label}</span>
           </Link>
         ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginBottom: 24 }}>
+        <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 10, padding: 20, background: 'var(--theme-elevation-50)' }}>
+          <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 5 }}>Production pipeline</h3>
+          <p style={{ fontSize: 12, opacity: 0.65, marginBottom: 18 }}>Episodes by current production stage</p>
+          {stageNames.map((name, index) => {
+            const count = stageCounts[index].totalDocs
+            const percentage = episodes.totalDocs ? Math.round(count / episodes.totalDocs * 100) : 0
+            return <div key={name} style={{ marginBottom: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}><span>{name}</span><strong>{count} <span style={{ fontWeight: 400, opacity: 0.55 }}>({percentage}%)</span></strong></div>
+              <div style={{ height: 7, background: 'var(--theme-elevation-200)', borderRadius: 10, overflow: 'hidden' }}><div style={{ height: '100%', width: percentage + '%', background: 'var(--theme-text)', borderRadius: 10, opacity: index === 5 ? 0.9 : 0.55 }} /></div>
+            </div>
+          })}
+        </div>
+        <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 10, padding: 20, background: 'var(--theme-elevation-50)' }}>
+          <h3 style={{ fontSize: 16, fontWeight: 650, marginBottom: 5 }}>Platform distribution</h3>
+          <p style={{ fontSize: 12, opacity: 0.65, marginBottom: 18 }}>Publishing records by platform</p>
+          {platformNames.map((name, index) => {
+            const count = platformCounts[index].totalDocs
+            const percentage = totalPlatformRecords ? Math.round(count / totalPlatformRecords * 100) : 0
+            return <div key={name} style={{ marginBottom: 18 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 7 }}><span>{name}</span><strong>{count} <span style={{ fontWeight: 400, opacity: 0.55 }}>({percentage}%)</span></strong></div>
+              <div style={{ height: 9, background: 'var(--theme-elevation-200)', borderRadius: 10, overflow: 'hidden' }}><div style={{ height: '100%', width: percentage + '%', background: 'var(--theme-text)', borderRadius: 10, opacity: 0.8 - index * 0.2 }} /></div>
+            </div>
+          })}
+          <p style={{ fontSize: 12, opacity: 0.65, marginTop: 18 }}>Each record represents one episode on one platform.</p>
+        </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginBottom: 24 }}>
         <div style={{ border: '1px solid var(--theme-elevation-200)', borderRadius: 8, padding: 16 }}>
