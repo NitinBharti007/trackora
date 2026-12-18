@@ -12,7 +12,8 @@ export const PublishingRecords: CollectionConfig = {
   labels: { singular: 'Publishing Record', plural: 'Publishing Records' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['episode', 'platform', 'status', 'scheduledAt', 'updatedAt'],
+    defaultColumns: ['episode', 'platform', 'status', 'scheduledAt', 'publishedAt', 'updatedAt'],
+    description: 'Manually track each platform separately. Scheduling and publishing here do not post to social networks.',
   },
   access: {
     read: ({ req }) => isOwner(req),
@@ -80,9 +81,9 @@ export const PublishingRecords: CollectionConfig = {
     { name: 'hashtags', type: 'textarea' },
     { name: 'tags', type: 'textarea', admin: { description: 'YouTube tags: maximum 500 characters.' } },
     { name: 'pinnedComment', type: 'textarea' },
-    { name: 'scheduledAt', type: 'date' },
-    { name: 'publishedAt', type: 'date' },
-    { name: 'publishedUrl', type: 'text' },
+    { name: 'scheduledAt', type: 'date', admin: { description: 'Required when status is Scheduled. Enter the intended publish time.' } },
+    { name: 'publishedAt', type: 'date', admin: { description: 'Required when status is Published. Use the actual publication time.' } },
+    { name: 'publishedUrl', type: 'text', admin: { description: 'Paste the public platform URL after publishing manually.' } },
     { name: 'notes', type: 'textarea' },
   ],
 }

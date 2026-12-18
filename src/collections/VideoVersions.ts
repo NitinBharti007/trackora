@@ -11,7 +11,8 @@ export const VideoVersions: CollectionConfig = {
   labels: { singular: 'Video Version', plural: 'Video Versions' },
   admin: {
     useAsTitle: 'fileName',
-    defaultColumns: ['fileName', 'episode', 'fileStatus', 'approvalStatus', 'updatedAt'],
+    defaultColumns: ['fileName', 'episode', 'approvalStatus', 'fileStatus', 'durationSeconds', 'updatedAt'],
+    description: 'Review local video metadata and approve only the verified final version. No media is uploaded.',
   },
   access: {
     read: ({ req }) => isOwner(req),
@@ -76,7 +77,7 @@ export const VideoVersions: CollectionConfig = {
       index: true,
     },
     { name: 'fileName', type: 'text', required: true, maxLength: 255 },
-    { name: 'localPath', type: 'text', required: true, admin: { description: 'Private local reference; never a public URL.' } },
+    { name: 'localPath', type: 'text', required: true, admin: { description: 'Private local reference; never a public URL.', readOnly: true } },
     { name: 'fingerprint', type: 'text', required: true, index: true, maxLength: 256 },
     { name: 'fileSizeBytes', type: 'number', min: 0 },
     { name: 'durationSeconds', type: 'number', min: 0 },
@@ -97,6 +98,7 @@ export const VideoVersions: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'candidate',
+      admin: { description: 'Set Approved final only after checking the local MP4, audio, subtitles and ending. Missing files cannot be approved.' },
       options: [
         { label: 'Candidate', value: 'candidate' },
         { label: 'Approved final', value: 'approved' },
