@@ -86,6 +86,8 @@ export interface Config {
     'publishing-templates': PublishingTemplate;
     'watcher-devices': WatcherDevice;
     'activity-logs': ActivityLog;
+    'watcher-nonces': WatcherNonce;
+    'watcher-events': WatcherEvent;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -102,6 +104,8 @@ export interface Config {
     'publishing-templates': PublishingTemplatesSelect<false> | PublishingTemplatesSelect<true>;
     'watcher-devices': WatcherDevicesSelect<false> | WatcherDevicesSelect<true>;
     'activity-logs': ActivityLogsSelect<false> | ActivityLogsSelect<true>;
+    'watcher-nonces': WatcherNoncesSelect<false> | WatcherNoncesSelect<true>;
+    'watcher-events': WatcherEventsSelect<false> | WatcherEventsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -219,6 +223,10 @@ export interface Episode {
   folderKey: string;
   title: string;
   status: 'detected' | 'in_review' | 'ready' | 'archived';
+  /**
+   * Manually track the latest completed production step.
+   */
+  productionStage: 'idea' | 'script' | 'voice' | 'render' | 'qa' | 'complete';
   source: 'watcher' | 'historical_import' | 'manual';
   firstDetectedAt?: string | null;
   notes?: string | null;
@@ -234,6 +242,8 @@ export interface Episode {
   createdAt: string;
 }
 /**
+ * Review local video metadata and approve only the verified final version. No media is uploaded.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "video-versions".
  */
@@ -251,6 +261,9 @@ export interface VideoVersion {
   width?: number | null;
   height?: number | null;
   fileStatus: 'available' | 'missing';
+  /**
+   * Set Approved final only after checking the local MP4, audio, subtitles and ending. Missing files cannot be approved.
+   */
   approvalStatus: 'candidate' | 'approved' | 'reapproval_required';
   createdBy?: {
     relationTo: 'users';
@@ -264,6 +277,8 @@ export interface VideoVersion {
   createdAt: string;
 }
 /**
+ * Manually track each platform separately. Scheduling and publishing here do not post to social networks.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "publishing-records".
  */
@@ -271,7 +286,7 @@ export interface PublishingRecord {
   id: number;
   episode: number | Episode;
   platform: 'youtube' | 'instagram' | 'facebook';
-  status: 'unknown' | 'pending' | 'planned' | 'scheduled' | 'published' | 'skipped';
+  status: 'unknown' | 'pending' | 'planned' | 'uploaded' | 'scheduled' | 'published' | 'skipped';
   title: string;
   description?: string | null;
   hashtags?: string | null;
@@ -280,8 +295,17 @@ export interface PublishingRecord {
    */
   tags?: string | null;
   pinnedComment?: string | null;
+  /**
+   * Required when status is Scheduled. Enter the intended publish time.
+   */
   scheduledAt?: string | null;
+  /**
+   * Required when status is Published. Use the actual publication time.
+   */
   publishedAt?: string | null;
+  /**
+   * Paste the public platform URL after publishing manually.
+   */
   publishedUrl?: string | null;
   notes?: string | null;
   createdBy?: {
@@ -390,6 +414,52 @@ export interface ActivityLog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watcher-nonces".
+ */
+export interface WatcherNonce {
+  id: number;
+  key: string;
+  expiresAt: string;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watcher-events".
+ */
+export interface WatcherEvent {
+  id: number;
+  key: string;
+  deviceId: string;
+  eventId: string;
+  path: string;
+  sizeBytes: number;
+  modifiedAt: string;
+  sha256: string;
+  reconciliationStatus: 'pending' | 'created' | 'updated' | 'unchanged' | 'ignored' | 'failed';
+  reconciledAt?: string | null;
+  reconciliationError?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -439,6 +509,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'activity-logs';
         value: number | ActivityLog;
+      } | null)
+    | ({
+        relationTo: 'watcher-nonces';
+        value: number | WatcherNonce;
+      } | null)
+    | ({
+        relationTo: 'watcher-events';
+        value: number | WatcherEvent;
       } | null)
     | ({
         relationTo: 'users';
@@ -532,6 +610,7 @@ export interface EpisodesSelect<T extends boolean = true> {
   folderKey?: T;
   title?: T;
   status?: T;
+  productionStage?: T;
   source?: T;
   firstDetectedAt?: T;
   notes?: T;
@@ -626,6 +705,38 @@ export interface ActivityLogsSelect<T extends boolean = true> {
   message?: T;
   device?: T;
   episode?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watcher-nonces_select".
+ */
+export interface WatcherNoncesSelect<T extends boolean = true> {
+  key?: T;
+  expiresAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watcher-events_select".
+ */
+export interface WatcherEventsSelect<T extends boolean = true> {
+  key?: T;
+  deviceId?: T;
+  eventId?: T;
+  path?: T;
+  sizeBytes?: T;
+  modifiedAt?: T;
+  sha256?: T;
+  reconciliationStatus?: T;
+  reconciledAt?: T;
+  reconciliationError?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -752,6 +863,7 @@ export interface CollectionQueryWidget {
       | 'publishing-templates'
       | 'watcher-devices'
       | 'activity-logs'
+      | 'watcher-events'
       | 'users';
     where?:
       | {
@@ -783,6 +895,7 @@ export interface ActivityWidget {
           | 'publishing-templates'
           | 'watcher-devices'
           | 'activity-logs'
+          | 'watcher-events'
           | 'users'
         )[]
       | null;
