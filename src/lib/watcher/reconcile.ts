@@ -59,7 +59,7 @@ export async function reconcileWatcherEvent(payload: Payload, event: WatcherEven
       data: {
         channel: channel.id, folderKey,
         title: folderKey.replace(/[_-]+/g, ' ').slice(0, 200),
-        status: 'detected', source: 'watcher',
+        status: 'detected', source: 'watcher', productionStage: 'idea',
         firstDetectedAt: new Date().toISOString(),
       },
       overrideAccess: true,
