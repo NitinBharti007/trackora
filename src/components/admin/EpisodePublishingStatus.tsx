@@ -2,6 +2,7 @@
 
 import { useDocumentInfo } from '@payloadcms/ui'
 import { useCallback, useEffect, useState } from 'react'
+import { Facebook, Instagram, Youtube, ChevronDown, Save } from 'lucide-react'
 
 type Platform = 'youtube' | 'instagram' | 'facebook'
 type Status = 'unknown' | 'pending' | 'planned' | 'uploaded' | 'scheduled' | 'published' | 'skipped'
@@ -29,6 +30,7 @@ const labels: Record<Platform, string> = {
   instagram: 'Instagram',
   facebook: 'Facebook',
 }
+const platformIcons = { youtube: Youtube, instagram: Instagram, facebook: Facebook }
 const dateInput = (value?: string | null) => value ? value.slice(0, 16) : ''
 const dateValue = (value: string) => value ? new Date(value).toISOString() : null
 
@@ -128,18 +130,30 @@ export function EpisodePublishingStatus() {
             <p>No publishing records found for this episode. Check the channel enabled platforms.</p>
           )}
           <div style={{ display: 'grid', gap: 8 }}>
-            {records.map((record) => (
+            {records.map((record) => {
+              const PlatformIcon = platformIcons[record.platform]
+              return (
               <div key={record.id} style={{
-                border: '1px solid var(--theme-elevation-150)',
-                borderRadius: 6, padding: 12, display: 'grid', gap: 10,
+                border: '1px solid var(--theme-elevation-300)',
+                background: 'var(--theme-elevation-50)',
+                borderRadius: 8, padding: 12, display: 'grid', gap: 10,
               }}>
                 <button type="button" onClick={() => setExpanded(expanded === record.id ? null : record.id)}
                   aria-expanded={expanded === record.id}
                   style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     gap: 12, width: '100%', border: 0, background: 'transparent', color: 'inherit',
                     cursor: 'pointer', padding: 4, textAlign: 'left' }}>
-                  <strong>{labels[record.platform]}</strong>
-                  <span>{statuses.find((item) => item.value === record.status)?.label}{record.dirty ? ' • Unsaved' : ''} {expanded === record.id ? '−' : '+'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <PlatformIcon size={19} strokeWidth={1.8} aria-hidden="true" />
+                    <strong>{labels[record.platform]}</strong>
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+                    <span style={{ padding: '5px 9px', borderRadius: 5, background: 'var(--theme-elevation-150)',
+                      border: '1px solid var(--theme-elevation-250)' }}>
+                      {statuses.find((item) => item.value === record.status)?.label}{record.dirty ? ' • Unsaved' : ''}
+                    </span>
+                    <ChevronDown size={17} aria-hidden="true" style={{ transform: expanded === record.id ? 'rotate(180deg)' : undefined, transition: 'transform 150ms' }} />
+                  </span>
                 </button>
                 {expanded === record.id && <div style={{ display: 'grid', gap: 12,
                   gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
@@ -176,17 +190,20 @@ export function EpisodePublishingStatus() {
                     onChange={(event) => change(record.id, { publishedUrl: event.target.value })}
                     style={{ padding: 10, color: 'inherit', background: 'var(--theme-input-bg)', border: '1px solid var(--theme-elevation-200)', borderRadius: 4 }} />
                 </label>
-                <div>
-                  <button type="button" disabled={!record.dirty || saving !== null}
+                <div style={{ display: 'flex', alignItems: 'end' }}>
+                  <button className="btn btn--style-primary btn--size-medium" type="button" disabled={!record.dirty || saving !== null}
                     onClick={() => void save(record)}
-                    style={{ padding: '9px 16px', cursor: 'pointer', borderRadius: 4,
-                      background: 'var(--theme-elevation-200)', color: 'inherit', border: '1px solid var(--theme-elevation-300)' }}>
-                    {saving === record.id ? 'Saving…' : 'Save publishing status'}
+                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                      padding: '10px 16px', borderRadius: 5, fontWeight: 600, cursor: record.dirty ? 'pointer' : 'not-allowed',
+                      border: '1px solid var(--theme-elevation-400)' }}>
+                    <Save size={16} aria-hidden="true" />
+                    {saving === record.id ? 'Saving…' : 'Save changes'}
                   </button>
                 </div>
                 </div>}
               </div>
-            ))}
+              )
+            })}
           </div>
         </>
       )}
